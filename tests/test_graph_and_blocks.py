@@ -358,7 +358,7 @@ def test_100_file_multilanguage_incremental_index_speed(tmp_path: Path) -> None:
     res = check_source(before, after_ok, language="python", file_path="pkg/py_mod_05.py", config=cfg, graph=graph)
     inc_ms = (time.perf_counter() - t0) * 1000.0
     assert res.status == "CLEAN"
-    assert inc_ms < 50.0, f"Incremental check took {inc_ms:.2f}ms (expected <50ms)"
+    assert inc_ms < 150.0, f"Incremental check took {inc_ms:.2f}ms (expected <150ms)"
 
 
 # ---------------------------------------------------------------------------

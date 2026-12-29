@@ -201,24 +201,34 @@ def test_run_watch_session_p_pause_p_resume_and_q_stop_fast(tmp_path: Path) -> N
     sample = tmp_path / "app.py"
     sample.write_text("def greet():\n    return 'hi'\n", encoding="utf-8", newline="\n")
 
-    # Script keypresses: p (pause), wait 150ms, p (resume), wait 300ms for async resume, q (stop)
-    t_start = time.monotonic()
-    schedule: list[tuple[float, str]] = [
-        (0.05, "p"),
-        (0.20, "p"),
-        (0.65, "q"),
-    ]
-    fired: list[bool] = [False, False, False]
+    # Event-driven keypresses so slow CI startup never races async resume:
+    # 1) press 'p' to pause -> wait for PAUSED
+    # 2) press 'p' to resume -> wait for RESUMED
+    # 3) press 'q' to stop cleanly
+    buf = io.StringIO()
+    stage = [0]
+    t_watch_loop: list[float] = []
+    t_quit_sent: list[float] = []
 
     def _poller() -> str | None:
-        elapsed = time.monotonic() - t_start
-        for i, (when, key) in enumerate(schedule):
-            if not fired[i] and elapsed >= when:
-                fired[i] = True
-                return key
+        now = time.monotonic()
+        if not t_watch_loop:
+            t_watch_loop.append(now)
+        out = buf.getvalue()
+        if stage[0] == 0:
+            stage[0] = 1
+            return "p"
+        if stage[0] == 1 and ("PAUSED" in out or now - t_watch_loop[0] > 3.0):
+            stage[0] = 2
+            return "p"
+        if stage[0] == 2 and ("RESUMED" in out or now - t_watch_loop[0] > 5.0):
+            stage[0] = 3
+            t_quit_sent.append(now)
+            return "q"
+        if now - t_watch_loop[0] > 6.0:
+            return "q"
         return None
 
-    buf = io.StringIO()
     console = Console(file=buf, force_terminal=True, no_color=True, highlight=False, width=100)
     run_watch_session(
         tmp_path,
@@ -227,11 +237,11 @@ def test_run_watch_session_p_pause_p_resume_and_q_stop_fast(tmp_path: Path) -> N
         console=console,
         key_poller=_poller,
     )
-    elapsed_total = time.monotonic() - t_start
+    stop_elapsed = (time.monotonic() - t_quit_sent[0]) if t_quit_sent else 0.0
     output = buf.getvalue()
     assert "PAUSED" in output
     assert "RESUMED" in output
-    assert elapsed_total < 4.0, f"Watch stop/resume took too long: {elapsed_total:.2f}s"
+    assert stop_elapsed < 3.0, f"Watch stop after [Q] took too long: {stop_elapsed:.2f}s"
 
 
 def test_zl_mascot_list_and_direct_playback() -> None:
