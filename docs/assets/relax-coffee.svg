@@ -1,5 +1,5 @@
-<!-- relax-coffee.svg — GitHub README "Sit Back & Relax" banner: peep lounging in a chair with a little coffee table, reaching out to hold the mug handle and sip smoothly. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 155" width="760" height="155" role="img" aria-label="peep sitting back in a chair with coffee on a little table">
+<!-- relax-coffee.svg — GitHub README "Sit Back & Relax" banner: peep lounging in a chair, smoothly grabbing mug by handle, tilting deep to drink, and setting it back on the little table. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 155" width="760" height="155" role="img" aria-label="peep sitting back in a chair drinking coffee from a little table">
   <defs>
     <filter id="g1" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="1.8" result="b" />
@@ -14,50 +14,59 @@
     .furn { fill: #141418; stroke: #52525b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .shell { fill: #121216; stroke: #f4f4f5; stroke-width: 2.5; }
 
-    /* Peep lounges back in the chair, leans slightly forward to sip */
-    .sitter { animation: leanSip 8s ease-in-out infinite; }
+    /* Silky-smooth lounge posture: relaxes back -> leans gently forward to meet mug -> tilts head slightly back while drinking -> settles cozily */
+    .sitter { animation: leanSip 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
     @keyframes leanSip {
-      0%, 36%, 84%, 100% { transform: translate(0px, 0px) rotate(-6deg); }
-      46%, 72%           { transform: translate(5px, -1px) rotate(2deg); }
+      0%, 30%, 88%, 100% { transform: translate(0px, 0px) rotate(-5deg); }
+      42%                { transform: translate(3px, 0px) rotate(1deg); }
+      52%                { transform: translate(5px, -1px) rotate(2deg); }
+      58%, 67%           { transform: translate(3px, -2px) rotate(-9deg); }
+      74%                { transform: translate(4px, 0px) rotate(0deg); }
     }
 
-    /* Normal eyes -> happy cozy ^ ^ arcs while sipping */
-    .eyes-open { animation: openEyes 8s linear infinite; }
+    /* Smooth crossfade from open blinking eyes to happy drinking ^ ^ eyes */
+    .eyes-open { animation: openEyes 9s ease-in-out infinite; }
     @keyframes openEyes {
-      0%, 50%, 72%, 100% { opacity: 1; }
-      53%, 69%           { opacity: 0; }
+      0%, 49%, 74%, 100% { opacity: 1; }
+      53%, 70%           { opacity: 0; }
     }
-    .blink { animation: bl 4.4s ease-in-out infinite; }
+    .blink { animation: bl 4.5s ease-in-out infinite; }
     @keyframes bl { 0%, 91%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(0.12); } }
 
-    .eyes-happy { opacity: 0; animation: happyEyes 8s linear infinite; }
+    .eyes-happy { opacity: 0; animation: happyEyes 9s ease-in-out infinite; }
     @keyframes happyEyes {
-      0%, 50%, 72%, 100% { opacity: 0; }
-      53%, 69%           { opacity: 1; }
+      0%, 49%, 74%, 100% { opacity: 0; }
+      53%, 70%           { opacity: 1; }
     }
 
-    /* Mug stays steadily on the little table, lifted smoothly for a sip and placed right back down */
-    .mug-carry { animation: mugSip 8s ease-in-out infinite; }
+    /* Mug stays steadily on the little table, glides smoothly up in an arc, tilts deeply (-48deg) right into his mouth to drink, then glides cleanly back onto coaster */
+    .mug-carry { animation: mugSip 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
     @keyframes mugSip {
-      0%, 42%, 80%, 100% { transform: translate(0px, 0px) rotate(0deg); }
-      48%                { transform: translate(-18px, -10px) rotate(-6deg); }
-      54%, 68%           { transform: translate(-42px, -14px) rotate(-18deg); }
-      74%                { transform: translate(-16px, -8px) rotate(-4deg); }
+      0%, 38%, 82%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      45%                { transform: translate(-14px, -10px) rotate(-8deg); }
+      51%                { transform: translate(-36px, -12px) rotate(-26deg); }
+      57%                { transform: translate(-45px, -7px) rotate(-46deg); }
+      62%                { transform: translate(-46px, -6px) rotate(-52deg); }
+      68%                { transform: translate(-44px, -8px) rotate(-44deg); }
+      74%                { transform: translate(-24px, -11px) rotate(-14deg); }
     }
 
-    /* Single smooth paw: rests on chair armrest, reaches mug handle, lifts and sips, sets mug down */
-    .paw-move { animation: pawAct 8s ease-in-out infinite; }
+    /* Single smooth paw locked to exact rotated handle coordinates across the entire drink arc */
+    .paw-move { animation: pawAct 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
     @keyframes pawAct {
-      0%, 34%, 88%, 100% { transform: translate(0px, 0px); }
-      42%                { transform: translate(44px, -11px); }
-      48%                { transform: translate(26px, -21px); }
-      54%, 68%           { transform: translate(3px, -20px); }
-      74%                { transform: translate(28px, -19px); }
-      80%                { transform: translate(44px, -11px); }
+      0%, 30%, 90%, 100% { transform: translate(0px, 0px); }
+      38%                { transform: translate(44px, -11px); }
+      45%                { transform: translate(30px, -19px); }
+      51%                { transform: translate(10px, -16px); }
+      57%                { transform: translate(5px, -7px); }
+      62%                { transform: translate(5px, -5px); }
+      68%                { transform: translate(5px, -8px); }
+      74%                { transform: translate(20px, -18px); }
+      82%                { transform: translate(44px, -11px); }
     }
 
-    /* Continuous gentle steam rising from the mug */
-    .st { fill: none; stroke: #a1a1aa; stroke-width: 1.5; stroke-linecap: round; animation: rise 2.3s ease-in-out infinite; }
+    /* Continuous gentle steam wisps curling up from the coffee */
+    .st { fill: none; stroke: #a1a1aa; stroke-width: 1.5; stroke-linecap: round; animation: rise 2.4s ease-in-out infinite; }
     @keyframes rise {
       0%   { opacity: 0; transform: translate(0px, 4px); }
       45%  { opacity: 0.85; transform: translate(1px, -3px); }
@@ -102,19 +111,17 @@
   <!-- Coaster always sitting on the table -->
   <line x1="160" y1="95" x2="188" y2="95" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round" />
 
-  <!-- Coffee mug (stays steadily on the table; handle faces peep so he actually grabs and lifts it!) -->
+  <!-- Coffee mug staying steadily on the table, tilting cleanly to his mouth when he drinks -->
   <g transform="translate(174, 83)">
     <g class="mug-carry">
       <path class="st" d="M -4 -14 C -7 -19, -1 -23, -4 -28" />
       <path class="st" style="animation-delay:0.85s" d="M 4 -14 C 1 -19, 7 -23, 4 -28" />
-      <!-- Mug handle facing peep on the left -->
       <path d="M -10 -6 C -18 -6, -18 5, -10 5" fill="none" stroke="#f4f4f5" stroke-width="2" />
-      <!-- Mug cup -->
       <rect x="-10" y="-11" width="21" height="22" rx="4" fill="#18181b" stroke="#f4f4f5" stroke-width="2" />
     </g>
   </g>
 
-  <!-- Single continuous paw that rests on armrest, grabs the mug handle cleanly, sips, and sets it back -->
+  <!-- Single smooth paw resting on armrest, grabbing handle, tilting mug to drink, and placing back -->
   <g transform="translate(114, 94)">
     <circle class="paw-move" cx="0" cy="0" r="5.2" fill="#121216" stroke="#f4f4f5" stroke-width="2" />
   </g>

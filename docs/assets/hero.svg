@@ -1,5 +1,5 @@
-<!-- hero.svg — GitHub README hero banner: peep watches calmly, spots sneaky "// ..." edit, squints "HMMM...", rages "AHH!!" and slams it blocked. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 175" width="760" height="175" role="img" aria-label="peep — catches sneaky AI edits with HMMM... AHH!!">
+<!-- hero.svg — GitHub README hero banner: peep watches calmly, squints "HMMM..." at sneaky AI edit, winds up, and cleanly punches it away. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 175" width="760" height="175" role="img" aria-label="peep — spots sneaky AI edit, squints HMMM, and punches it away">
   <defs>
     <linearGradient id="shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#52525b" />
@@ -14,127 +14,111 @@
       <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
     <filter id="glowR" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2.8" result="b" />
+      <feGaussianBlur stdDeviation="2.5" result="b" />
       <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
     <clipPath id="stageClip">
-      <rect x="14" y="10" width="250" height="155" rx="10" />
+      <rect x="14" y="10" width="256" height="155" rx="10" />
     </clipPath>
   </defs>
 
   <style>
-    .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; animation: cardTint 10s linear infinite; }
+    .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; animation: cardTint 9.5s ease-in-out infinite; }
     @keyframes cardTint {
-      0%, 56%, 82%, 100% { stroke: #27272a; }
-      60%, 77% { stroke: #7f1d1d; }
+      0%, 58%, 78%, 100% { stroke: #27272a; }
+      63%, 72%           { stroke: #522024; }
     }
     .title { font: 700 30px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; letter-spacing: 0.02em; }
     .by { font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #71717a; }
     .watch { font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: url(#shimmer); letter-spacing: 0.04em; }
     .meta { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #71717a; }
 
-    /* Peep body motion: calm hover -> suspicious lean -> angry shake -> back to chill */
-    .peep-body { animation: bodyAct 10s ease-in-out infinite; }
+    /* Smooth hover -> lean in (HMMM) -> coil back (wind-up) -> crisp punch lunge -> calm settle */
+    .peep-body { animation: bodyAct 9.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
     @keyframes bodyAct {
       0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
       14%      { transform: translate(0px, -3px) rotate(0deg); }
       28%      { transform: translate(0px, 0px) rotate(0deg); }
-      42%      { transform: translate(6px, -1px) rotate(5deg); }
-      55%      { transform: translate(8px, -1px) rotate(6deg); }
-      59%      { transform: translate(11px, -5px) rotate(-3deg); }
-      62%      { transform: translate(7px, -2px) rotate(4deg); }
-      65%      { transform: translate(12px, -4px) rotate(-4deg); }
-      68%      { transform: translate(8px, -1px) rotate(3deg); }
-      71%      { transform: translate(11px, -3px) rotate(-2deg); }
-      75%      { transform: translate(9px, -2px) rotate(2deg); }
-      83%      { transform: translate(0px, -2px) rotate(0deg); }
-      92%      { transform: translate(0px, 0px) rotate(0deg); }
+      41%, 53% { transform: translate(6px, -1px) rotate(5deg); }
+      59%      { transform: translate(-7px, 1px) rotate(-7deg); }
+      63%      { transform: translate(16px, -3px) rotate(9deg); }
+      68%      { transform: translate(12px, -1px) rotate(5deg); }
+      77%      { transform: translate(0px, -2px) rotate(0deg); }
+      88%      { transform: translate(0px, 0px) rotate(0deg); }
     }
 
-    /* Shell turns red during AHH rage */
-    .shell { fill: #121216; stroke: #f4f4f5; stroke-width: 2.8; animation: shellColor 10s linear infinite; }
-    @keyframes shellColor {
-      0%, 56%, 81%, 100% { stroke: #f4f4f5; fill: #121216; }
-      59%, 77% { stroke: #ef4444; fill: #1a0b0d; }
-    }
+    .shell { fill: #121216; stroke: #f4f4f5; stroke-width: 2.8; }
 
-    /* Eyes track left, center, then lock onto sneaky snippet on right */
-    .eyes-track { animation: eyeLook 10s ease-in-out infinite; }
+    /* Eyes look left, center, then lock onto sneaky snippet */
+    .eyes-track { animation: eyeLook 9.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
     @keyframes eyeLook {
       0%, 8%   { transform: translate(0px, 0px); }
-      12%, 20% { transform: translate(-7px, 0px); }
-      24%, 34% { transform: translate(0px, 0px); }
-      39%, 77% { transform: translate(8px, -1px); }
-      83%, 100%{ transform: translate(0px, 0px); }
+      13%, 20% { transform: translate(-7px, 0px); }
+      25%, 33% { transform: translate(0px, 0px); }
+      38%, 73% { transform: translate(8px, 0px); }
+      81%, 100%{ transform: translate(0px, 0px); }
     }
 
-    /* Normal glowing eyes (squint slightly in HMMM, turn sharp red in AHH) */
-    .eye { fill: #fafafa; animation: eyeAct 10s ease-in-out infinite; }
+    /* Clean eyes: casual blink -> narrowed HMMM squint -> sharp deadpan punch eyes -> innocent blink */
+    .eye { fill: #fafafa; animation: eyeAct 9.5s ease-in-out infinite; }
     @keyframes eyeAct {
-      0%, 26%, 30%, 38% { transform: scaleY(1); fill: #fafafa; }
-      28%               { transform: scaleY(0.12); fill: #fafafa; }
-      43%, 56%          { transform: scaleY(0.55); fill: #e4e4e7; }
-      59%, 77%          { transform: scaleY(0.75); fill: #ef4444; }
-      82%, 88%, 92%, 100% { transform: scaleY(1); fill: #fafafa; }
-      90%               { transform: scaleY(0.12); fill: #fafafa; }
+      0%, 24%, 28%, 37% { transform: scaleY(1); fill: #fafafa; }
+      26%               { transform: scaleY(0.12); fill: #fafafa; }
+      42%, 55%          { transform: scaleY(0.58); fill: #e4e4e7; }
+      59%, 71%          { transform: scaleY(0.45); fill: #fafafa; }
+      78%, 85%, 89%, 100% { transform: scaleY(1); fill: #fafafa; }
+      87%               { transform: scaleY(0.12); fill: #fafafa; }
     }
 
-    /* Suspicious HMMM eyebrows */
-    .brow-hmm { opacity: 0; animation: showHmm 10s linear infinite; }
+    /* Subtle clean brow during HMMM and punch (no goofy mouth or shaking) */
+    .brow-hmm { opacity: 0; animation: showHmm 9.5s ease-in-out infinite; }
     @keyframes showHmm {
-      0%, 40%, 57%, 100% { opacity: 0; }
-      43%, 55% { opacity: 1; }
+      0%, 39%, 57%, 100% { opacity: 0; }
+      42%, 54%           { opacity: 1; }
+    }
+    .brow-punch { opacity: 0; animation: showPunchBrow 9.5s ease-in-out infinite; }
+    @keyframes showPunchBrow {
+      0%, 56%, 75%, 100% { opacity: 0; }
+      59%, 71%           { opacity: 1; }
     }
 
-    /* Angry V-brows + comic anger vein + open shouting mouth during AHH!! */
-    .rage-parts { opacity: 0; animation: showRage 10s linear infinite; }
-    @keyframes showRage {
-      0%, 56%, 79%, 100% { opacity: 0; }
-      59%, 76% { opacity: 1; }
-    }
-
-    /* Speech bubble: HMMM... */
-    .bub-hmm { opacity: 0; animation: popHmm 10s ease-out infinite; }
+    /* Clean speech bubble: HMMM... */
+    .bub-hmm { opacity: 0; animation: popHmm 9.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
     @keyframes popHmm {
-      0%, 40%, 57%, 100% { opacity: 0; transform: translate(0px, 6px) scale(0.85); }
-      43%, 55% { opacity: 1; transform: translate(0px, 0px) scale(1); }
+      0%, 39%, 57%, 100% { opacity: 0; transform: translate(0px, 5px) scale(0.88); }
+      43%, 54%           { opacity: 1; transform: translate(0px, 0px) scale(1); }
     }
 
-    /* Speech bubble: AHH!! */
-    .bub-ahh { opacity: 0; animation: popAhh 10s ease-out infinite; }
-    @keyframes popAhh {
-      0%, 57%, 79%, 100% { opacity: 0; transform: translate(0px, 6px) scale(0.8); }
-      60% { opacity: 1; transform: translate(0px, -2px) scale(1.08); }
-      63%, 76% { opacity: 1; transform: translate(0px, 0px) scale(1); }
+    /* Punch fist: tucks in invisibly -> coils back -> shoots out fast to smack card -> pulls smoothly back */
+    .fist { opacity: 0; animation: fistPunch 9.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @keyframes fistPunch {
+      0%, 54%  { opacity: 0; transform: translate(0px, 4px) scale(0.5); }
+      57%      { opacity: 1; transform: translate(-18px, 3px) scale(1); }
+      60%      { opacity: 1; transform: translate(-22px, 3px) scale(1.05); }
+      63%      { opacity: 1; transform: translate(42px, -3px) scale(1.25); }
+      67%      { opacity: 1; transform: translate(34px, -2px) scale(1.08); }
+      74%      { opacity: 0; transform: translate(2px, 4px) scale(0.6); }
+      100%     { opacity: 0; transform: translate(0px, 4px) scale(0.5); }
     }
 
-    /* Sneaky "// ... existing" pill creeps in from right, then gets slammed away */
-    .sneaky { animation: creep 10s ease-in-out infinite; }
-    @keyframes creep {
-      0%, 27%  { opacity: 0; transform: translate(120px, 0px) rotate(0deg); }
-      31%      { opacity: 1; transform: translate(40px, -2px) rotate(-2deg); }
-      36%      { opacity: 1; transform: translate(16px, 0px) rotate(1deg); }
-      41%, 57% { opacity: 1; transform: translate(0px, 0px) rotate(0deg); }
-      60%      { opacity: 1; transform: translate(6px, -4px) rotate(8deg); }
-      65%      { opacity: 1; transform: translate(105px, -16px) rotate(22deg); }
-      72%, 100%{ opacity: 0; transform: translate(135px, -20px) rotate(28deg); }
+    /* Crisp horizontal speed lines + impact ring right at fist contact */
+    .impact { opacity: 0; animation: impactPop 9.5s ease-out infinite; }
+    @keyframes impactPop {
+      0%, 61.5% { opacity: 0; transform: scale(0.35); }
+      63.5%     { opacity: 1; transform: scale(1.1); }
+      69%, 100% { opacity: 0; transform: scale(1.45); }
     }
 
-    /* Red gate bar slams down right at 59% */
-    .gate-bar { opacity: 0; animation: gateSlam 10s ease-out infinite; }
-    @keyframes gateSlam {
-      0%, 56%  { opacity: 0; transform: translate(0px, -55px); }
-      59%      { opacity: 1; transform: translate(0px, 2px); }
-      62%, 75% { opacity: 1; transform: translate(0px, 0px); }
-      80%, 100%{ opacity: 0; transform: translate(0px, -20px); }
-    }
-
-    /* Impact sparks when gate slams */
-    .sparks { opacity: 0; animation: sparkPop 10s ease-out infinite; }
-    @keyframes sparkPop {
-      0%, 57% { opacity: 0; transform: scale(0.4); }
-      60%     { opacity: 1; transform: scale(1.15); }
-      66%, 100% { opacity: 0; transform: scale(1.4); }
+    /* Sneaky "// ... existing" card creeps in, gets PUNCHED clean off screen! */
+    .sneaky { animation: creepHit 9.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @keyframes creepHit {
+      0%, 26%  { opacity: 0; transform: translate(120px, 0px) rotate(0deg); }
+      31%      { opacity: 1; transform: translate(36px, -2px) rotate(-2deg); }
+      36%      { opacity: 1; transform: translate(12px, 0px) rotate(1deg); }
+      40%, 62% { opacity: 1; transform: translate(0px, 0px) rotate(0deg); }
+      64%      { opacity: 1; transform: translate(14px, -6px) rotate(14deg); }
+      70%      { opacity: 1; transform: translate(130px, -26px) rotate(42deg); }
+      75%, 100%{ opacity: 0; transform: translate(160px, -32px) rotate(54deg); }
     }
 
     .bub-txt { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -145,12 +129,11 @@
 
   <!-- Left animated comedy stage -->
   <g clip-path="url(#stageClip)">
-    <!-- Subtle stage floor -->
-    <line x1="28" y1="146" x2="252" y2="146" stroke="#27272a" stroke-width="1.4" stroke-linecap="round" />
+    <line x1="26" y1="146" x2="256" y2="146" stroke="#27272a" stroke-width="1.4" stroke-linecap="round" />
     <ellipse cx="86" cy="146" rx="28" ry="3.5" fill="#18181b" />
 
     <!-- Speech bubble: HMMM... -->
-    <g transform="translate(88, 34)">
+    <g transform="translate(88, 36)">
       <g class="bub-hmm">
         <rect x="-34" y="-15" width="68" height="24" rx="12" fill="#18181b" stroke="#a1a1aa" stroke-width="1.4" />
         <path d="M -5 9 L 0 16 L 6 9" fill="#18181b" stroke="#a1a1aa" stroke-width="1.4" stroke-linejoin="round" />
@@ -158,64 +141,50 @@
       </g>
     </g>
 
-    <!-- Speech bubble: AHH!! -->
-    <g transform="translate(92, 32)">
-      <g class="bub-ahh">
-        <rect x="-31" y="-16" width="62" height="25" rx="12" fill="#2a0a0d" stroke="#ef4444" stroke-width="1.8" />
-        <path d="M -6 9 L 0 17 L 6 9" fill="#2a0a0d" stroke="#ef4444" stroke-width="1.8" stroke-linejoin="round" />
-        <text class="bub-txt" x="0" y="1" text-anchor="middle" fill="#fca5a5">AHH!!</text>
-      </g>
-    </g>
-
-    <!-- Peep character (NO floating slash arm) -->
+    <!-- Peep character -->
     <g transform="translate(86, 102)">
       <g class="peep-body">
         <rect class="shell" x="-36" y="-26" width="72" height="52" rx="25" />
 
-        <!-- Eyes & expressions -->
         <g class="eyes-track">
           <g transform="translate(-11, -1)"><circle class="eye" cx="0" cy="0" r="4.8" filter="url(#glowW)" /></g>
           <g transform="translate(11, -1)"><circle class="eye" cx="0" cy="0" r="4.8" filter="url(#glowW)" /></g>
 
-          <!-- Suspicious HMMM brows + flat skeptical mouth -->
+          <!-- Skeptical HMMM brow -->
           <g class="brow-hmm" stroke="#d4d4d8" stroke-width="2.2" stroke-linecap="round">
             <line x1="-18" y1="-9" x2="-5" y2="-8" />
             <line x1="5" y1="-8" x2="18" y2="-11" />
-            <line x1="-5" y1="12" x2="6" y2="10" stroke-width="2" />
           </g>
 
-          <!-- Angry V-brows + wide open AHH!! yelling mouth -->
-          <g class="rage-parts">
-            <line x1="-19" y1="-11" x2="-5" y2="-5" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />
-            <line x1="19" y1="-11" x2="5" y2="-5" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />
-            <ellipse cx="0" cy="11" rx="7.5" ry="6.5" fill="#ef4444" />
-            <ellipse cx="0" cy="12" rx="4.2" ry="3.5" fill="#450a0a" />
+          <!-- Clean sharp deadpan brow right on punch -->
+          <g class="brow-punch" stroke="#f4f4f5" stroke-width="2.4" stroke-linecap="round">
+            <line x1="-18" y1="-10" x2="-5" y2="-6" />
+            <line x1="18" y1="-10" x2="5" y2="-6" />
           </g>
-        </g>
-
-        <!-- Comic anger mark on top-left corner of head during AHH!! -->
-        <g class="rage-parts" transform="translate(-31, -24)" stroke="#ef4444" stroke-width="1.8" fill="none" stroke-linecap="round">
-          <path d="M -6 -2 Q -2 -2 -2 -6" />
-          <path d="M 6 -2 Q 2 -2 2 -6" />
-          <path d="M -6 2 Q -2 2 -2 6" />
-          <path d="M 6 2 Q 2 2 2 6" />
         </g>
       </g>
     </g>
 
-    <!-- Red gate bar slams down between peep and sneaky edit -->
-    <g transform="translate(148, 102)">
-      <g class="gate-bar">
-        <line x1="0" y1="-40" x2="0" y2="40" stroke="#ef4444" stroke-width="4" stroke-linecap="round" filter="url(#glowR)" />
-      </g>
-      <g class="sparks" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round">
-        <line x1="4" y1="-12" x2="14" y2="-18" />
-        <line x1="6" y1="0" x2="18" y2="0" />
-        <line x1="4" y1="12" x2="14" y2="18" />
+    <!-- Crisp punch fist + motion trail -->
+    <g transform="translate(118, 104)">
+      <g class="fist">
+        <line x1="-22" y1="-3" x2="-8" y2="-3" stroke="#71717a" stroke-width="1.6" stroke-linecap="round" />
+        <line x1="-26" y1="3" x2="-9" y2="3" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="-8" y="-8" width="16" height="15" rx="7" fill="#121216" stroke="#fafafa" stroke-width="2.4" filter="url(#glowW)" />
       </g>
     </g>
 
-    <!-- Sneaky AI truncation snippet creeping in -->
+    <!-- Impact burst right where fist connects with sneaky card -->
+    <g transform="translate(160, 101)">
+      <g class="impact">
+        <circle cx="0" cy="0" r="10" fill="none" stroke="#ef4444" stroke-width="2" filter="url(#glowR)" />
+        <line x1="6" y1="-12" x2="15" y2="-20" stroke="#fafafa" stroke-width="2" stroke-linecap="round" />
+        <line x1="11" y1="0" x2="23" y2="0" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="6" y1="12" x2="15" y2="20" stroke="#fafafa" stroke-width="2" stroke-linecap="round" />
+      </g>
+    </g>
+
+    <!-- Sneaky AI truncation snippet creeping in -> punched clean off screen -->
     <g transform="translate(162, 86)">
       <g class="sneaky">
         <rect x="0" y="0" width="84" height="32" rx="6" fill="#180b0d" stroke="#ef4444" stroke-width="1.3" />
