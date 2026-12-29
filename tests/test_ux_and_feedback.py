@@ -123,6 +123,10 @@ def test_connect_all_ai_tools_cli_and_idempotency(tmp_path: Path) -> None:
     assert len(cursor_cfg["hooks"]["afterFileEdit"]) == 1
     assert cursor_cfg["hooks"]["afterFileEdit"][0]["command"] == "zl hook"
 
+    cursor_mdc = (tmp_path / ".cursor" / "rules" / "peep.mdc").read_text(encoding="utf-8")
+    assert "alwaysApply: true" in cursor_mdc
+    assert ".zerolemma/BLOCKED.md" in cursor_mdc
+
     agents_md = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert ".zerolemma/BLOCKED.md" in agents_md
     assert agents_md.count("<!-- zerolemma:start -->") == 1

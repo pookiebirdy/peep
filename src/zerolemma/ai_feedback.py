@@ -290,6 +290,19 @@ def install_cursor_hook(root: Path) -> Path:
     return dest
 
 
+def install_cursor_rule_mdc(root: Path) -> Path:
+    """Idempotently write `.cursor/rules/peep.mdc` with `alwaysApply: true` for modern Cursor."""
+    dest = Path(root).resolve() / ".cursor" / "rules" / "peep.mdc"
+    frontmatter = (
+        "---\n"
+        "description: Active peep / ZeroLemma Gate code-safety rules\n"
+        "alwaysApply: true\n"
+        "---\n\n"
+    )
+    _write_text_atomic(dest, frontmatter + AGENT_RULE_BLOCK)
+    return dest
+
+
 def _upsert_agent_rule_file(path: Path) -> Path:
     existing = path.read_text(encoding="utf-8") if path.is_file() else ""
     if _RULE_START_MARKER in existing and _RULE_END_MARKER in existing:
@@ -397,6 +410,7 @@ def connect_selected_ai_tools(
             connected_names.append("Claude Code")
         elif tid == "cursor":
             result.setdefault("cursor", []).append(install_cursor_hook(base))
+            result["cursor"].append(install_cursor_rule_mdc(base))
             extra_rules.append(".cursorrules")
             connected_names.append("Cursor")
         elif tid in ("freebuff", "codebuff"):
@@ -461,7 +475,7 @@ def connect_all_ai_tools(
 
     installed = {
         "claude": [install_claude_hook(base)],
-        "cursor": [install_cursor_hook(base)],
+        "cursor": [install_cursor_hook(base), install_cursor_rule_mdc(base)],
         "rules": install_agent_rules(base, extra_rule_files=extra_rules),
     }
     all_files = [
