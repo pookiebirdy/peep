@@ -507,7 +507,11 @@ def run_watch_session(
 
 def _version_callback(value: bool) -> None:
     if value:
-        typer.echo(f"zl {__version__}")
+        prog = Path(sys.argv[0]).stem.lower() if sys.argv else "zl"
+        if prog == "peep":
+            typer.echo(f"peep {__version__} (zerolemma)")
+        else:
+            typer.echo(f"zl {__version__}")
         raise typer.Exit(code=EXIT_CLEAN)
 
 
