@@ -176,12 +176,13 @@ def test_github_page_and_repo_files_exist() -> None:
     assert (REPO_ROOT / "docs" / "mascot.svg").is_file()
     assert (REPO_ROOT / ".gitignore").is_file()
     assert (REPO_ROOT / ".github" / "workflows" / "ci.yml").is_file()
-    for asset in ("hero.svg", "relax-coffee.svg", "typing.svg", "blocked.svg", "pause.svg"):
+    for asset in ("hero.svg", "proof.svg", "relax-coffee.svg", "typing.svg", "blocked.svg", "pause.svg"):
         svg_path = REPO_ROOT / "docs" / "assets" / asset
         assert svg_path.is_file(), f"Missing README SVG asset: {asset}"
         assert "<svg" in svg_path.read_text(encoding="utf-8")
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "docs/assets/hero.svg" in readme
+    assert "docs/assets/proof.svg" in readme
     assert "docs/assets/relax-coffee.svg" in readme
     assert "docs/assets/typing.svg" in readme
     assert "docs/assets/blocked.svg" in readme

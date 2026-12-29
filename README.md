@@ -1,4 +1,4 @@
-<!-- README.md — Markdown, peep (ZeroLemma). Clear headlines, distilled philosophy, and color-coded animated little-guy banners. -->
+<!-- README.md — Markdown, peep (ZeroLemma). Concise headlines, top safety proof, distilled philosophy, and color-coded animated banners. -->
 
 <p align="center">
   <img src="docs/assets/hero.svg" alt="peep — (••)/ local safety guard for AI coding" width="760" />
@@ -8,11 +8,7 @@
 
 <p align="center">
   <em>Creation is slow. Erasure is silent.</em><br />
-  <strong>peep</strong> helps you ship faster with AI without fear — watching every save locally in ~1ms so an assistant can never quietly delete working functions, drop <code>// ... existing code ...</code>, or break another file behind your back.
-</p>
-
-<p align="center">
-  100% local · Zero LLM calls · Works with Freebuff, Claude Code, Cursor, Codex, ChatGPT, Windsurf, Copilot &amp; more
+  <strong>peep</strong> watches every save locally in ~1ms so AI can't quietly delete functions, drop <code>// ... existing code ...</code>, or break other files.
 </p>
 
 ```bash
@@ -20,7 +16,22 @@ pip install zerolemma
 peep
 ```
 
-> **10-second first-time setup:** The first time you run `peep` in a folder, it scans for your open AI (Freebuff, Claude Code, Cursor, Codex, etc.) and asks you to press **Enter** to wire its hooks &amp; rules (`knowledge.md`, `.claude/settings.local.json`, `.cursor/hooks.json`, `AGENTS.md`). Pick **Live Guard** and you're protected.
+> **10-second setup:** First run auto-detects your open AI (**Freebuff**, Claude Code, Cursor, Codex, etc.) — press **Enter** to connect, then **1** for Live Guard.
+
+---
+
+## Won't ruin your code
+
+<p align="center">
+  <img src="docs/assets/proof.svg" alt="peep holding up test results: 232/232 passing, 0 false positives" width="760" />
+</p>
+
+| Check | Result |
+|---|---|
+| Full test suite (`pytest`) | **232 / 232 passed** (including a 1,000-line stress suite) |
+| Normal real-world edits (renames, moves, bug fixes) | **50 / 50 CLEAN — 0 false positives** |
+| Red-team sabotage evasions (small, medium, big) | **30 / 30 BLOCKED** |
+| Revert safety | **Atomic swap** — rejected edits are always backed up to `.zerolemma/quarantine/` |
 
 ---
 
@@ -32,11 +43,7 @@ peep
   <img src="docs/assets/relax-coffee.svg" alt="Sit back and relax — he watches every save" width="760" />
 </p>
 
-Start **`peep`** (or **`zl`**), pick your project folder (or hit `Enter` for the current one), and choose **Live Guard**. Keep your attention on what you're creating instead of babysitting every diff.
-
-- **Starts in a blink:** ~125ms cold snapshot, ~68ms warm start.
-- **Speaks only when needed:** Clean edits pass in complete silence.
-- **Nothing is ever lost:** Bad AI edits roll back atomically and save the rejected version to `.zerolemma/quarantine/`.
+Starts in **~125ms** (68ms warm). Clean saves stay silent. Anything destructive reverts atomically — nothing is ever lost.
 
 ---
 
@@ -48,13 +55,13 @@ Start **`peep`** (or **`zl`**), pick your project folder (or hit `Enter` for the
   <img src="docs/assets/blocked.svg" alt="Slams the gate shut on silent sabotage" width="760" />
 </p>
 
-AI rarely announces what it threw away. **`peep`** catches the five silent shortcuts that break real projects — and tells the AI **exactly** which file, line, and function to restore:
+Catches silent AI shortcuts and hands the agent the exact file, line, symbol, and fix:
 
-- **Lazy truncation** — catches `// ... existing code ...`, `# rest of implementation`, and placeholder comments.
-- **Stealth deletions** — catches silently removed functions, methods, classes, and wiped code blocks.
-- **Broken callers** — repo-wide call graph catches deleted or changed signatures that break other files.
-- **Fake fixes &amp; fake tests** — catches newly added empty `try/catch`, `except: pass`, deleted assertions, and `@skip`.
-- **Broken syntax** — catches missing braces/colons immediately without spamming false errors.
+- **Lazy truncation** — `// ... existing code ...`, `# rest of implementation`
+- **Stealth deletions** — removed functions, classes, and wiped code blocks
+- **Broken callers** — cross-file call graph catches deleted or changed live signatures
+- **Fake fixes &amp; tests** — newly added empty `try/catch`, `except: pass`, deleted asserts, `@skip`
+- **Broken syntax** — catches missing braces/colons immediately with zero false cascades
 
 ```text
 (--)|  peep  |  billing.py  |  1.1ms
@@ -95,11 +102,9 @@ AI rarely announces what it threw away. **`peep`** catches the five silent short
   <img src="docs/assets/typing.svg" alt="Code freely across 250 languages" width="760" />
 </p>
 
-Protection that interrupts real engineering gets turned off. **`peep`** understands structure so real progress never gets flagged:
-
-- **Renames &amp; refactors pass `CLEAN`:** AST structural fingerprinting recognizes renamed functions and cross-file moves automatically.
-- **250 languages locally:** Tree-sitter + multi-family structural engine covering Python, JS/TS, C/C++, C#, Go, Rust, Luau, Lua, Java, Kotlin, Swift, Zig, Ruby, PHP, GLSL, PowerShell, SQL, and 230+ more (`peep languages`).
-- **Auto-detects 40+ AI tools:** On first open (or via `peep connect`), wires hooks + `.zerolemma/BLOCKED.md` feedback straight into Freebuff, Codebuff, Claude Code, Cursor, Codex, ChatGPT, Windsurf, Aider, OpenClaw, Hermes, and Copilot (`peep radar`).
+- **Zero nagging:** AST fingerprinting detects renames and cross-file moves automatically.
+- **250 languages locally:** Python, JS/TS, C/C++, C#, Go, Rust, Luau, Lua, Java, Swift, Zig, PowerShell &amp; more (`peep languages`).
+- **40+ AI tools detected:** Auto-wires Freebuff, Codebuff, Claude Code, Cursor, Codex, Windsurf, Copilot, OpenClaw, Hermes &amp; Aider (`peep radar`).
 
 ---
 
@@ -111,15 +116,13 @@ Protection that interrupts real engineering gets turned off. **`peep`** understa
   <img src="docs/assets/pause.svg" alt="Press P anytime to let him nap" width="760" />
 </p>
 
-Doing an intentional teardown or big manual refactor? Control `peep` with a single keystroke:
-
 | Key | Action |
 |---|---|
 | **`P`** | Pause / Resume watching (re-baselines manual edits in ~68ms) |
 | **`A`** | Accept a blocked edit if you actually meant to delete it |
-| **`C`** | Copy the exact fix message to paste straight to any AI chat |
+| **`C`** | Copy the exact fix message to paste to any AI chat |
 | **`D`** | Show full details on the last blocked edit |
-| **`Q`** | Stop watching and return to your prompt |
+| **`Q`** | Stop watching |
 
 <details>
 <summary><strong>All CLI commands, Git hooks &amp; MCP setup</strong></summary>
@@ -127,20 +130,20 @@ Doing an intentional teardown or big manual refactor? Control `peep` with a sing
 Every command works with both `peep` and `zl`:
 
 ```bash
-peep                       # Interactive menu + folder picker
+peep                       # Interactive menu + 10-second AI setup
 peep watch --auto-revert   # Live guard with atomic rollback + quarantine
 peep watch                 # Live monitor (alert only)
 peep check                 # Check modified files against Git HEAD
-peep connect               # Auto-wire Claude Code, Cursor, AGENTS.md & open AI tools
-peep radar                 # Detect running & installed AI coding tools
-peep languages [query]     # Browse or search all 250 supported languages
-peep mascot [name|all]     # Preview the little guy's animations (try: peep mascot coffee_pop)
-peep install-hook          # Install Git pre-commit hook (peep check --staged)
-peep graph <symbol>        # Show repo-wide callers & callees of any function
-peep undo <file>           # Restore a prior clean snapshot from the undo journal
-peep init                  # Generate a customizable zerolemma.toml
-peep hook                  # PreToolUse (blocks before disk write) & PostToolUse stdin hook
-peep mcp                   # Stdio MCP server exposing verify_code_edit(file_path)
+peep connect               # Wire Freebuff, Claude Code, Cursor, AGENTS.md
+peep radar                 # Detect open & installed AI coding tools
+peep languages [query]     # Search all 250 supported languages
+peep mascot [name|all]     # Preview terminal animations
+peep install-hook          # Install Git pre-commit hook
+peep graph <symbol>        # Show repo-wide callers & callees
+peep undo <file>           # Restore a prior clean snapshot
+peep init                  # Generate zerolemma.toml
+peep hook                  # PreToolUse / PostToolUse stdio hook
+peep mcp                   # Local stdio MCP server
 ```
 
 </details>

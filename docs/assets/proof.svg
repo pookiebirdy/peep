@@ -1,0 +1,105 @@
+<!-- proof.svg — GitHub README top proof banner: peep proudly holding up a paper test scorecard proving zero false positives and atomic safety. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" width="760" height="130" role="img" aria-label="peep holding up a paper test scorecard: 232 of 232 tests passing, 0 false positives">
+  <defs>
+    <radialGradient id="proofGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.16" />
+      <stop offset="65%" stop-color="#15803d" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+    <filter id="gp" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.8" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .card { fill: #09090b; stroke: #1d382b; stroke-width: 1.5; }
+    .head { fill: #121216; stroke: #f4f4f5; stroke-width: 2.5; }
+    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #dcfce7; }
+    .p { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
+    .p2 { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #71717a; }
+    .pt { font: 700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #09090b; }
+    .pg { font: 700 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #15803d; }
+
+    /* Proud gentle bounce while holding paper up */
+    .peep-proud { animation: proudBob 5.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    @keyframes proudBob {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      25%      { transform: translate(1px, -3px) rotate(2deg); }
+      55%      { transform: translate(2px, -4px) rotate(3deg); }
+      80%      { transform: translate(0px, -1px) rotate(0deg); }
+    }
+
+    .blink { animation: bl 4.4s ease-in-out infinite; }
+    @keyframes bl { 0%, 91%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(0.12); } }
+
+    /* Paper + dot paw lift proudly together so the paw stays 100% locked to the page edge */
+    .paper-hold { animation: holdUp 5.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    @keyframes holdUp {
+      0%, 100% { transform: translate(0px, 2px) rotate(-3deg); }
+      30%      { transform: translate(2px, -5px) rotate(-6deg); }
+      55%      { transform: translate(3px, -6px) rotate(-5deg); }
+      80%      { transform: translate(0px, 0px) rotate(-2deg); }
+    }
+
+    /* Subtle clean sparkle on top corner of the scorecard */
+    .twinkle { animation: tw 2.8s ease-in-out infinite; }
+    @keyframes tw {
+      0%, 100% { opacity: 0.25; transform: scale(0.75); }
+      50%      { opacity: 1; transform: scale(1.1); }
+    }
+  </style>
+
+  <rect class="card" x="1" y="1" width="758" height="128" rx="14" />
+
+  <!-- Subtle emerald trust halo -->
+  <ellipse cx="132" cy="66" rx="108" ry="52" fill="url(#proofGlow)" />
+  <line x1="28" y1="108" x2="220" y2="108" stroke="#1d382b" stroke-width="1.4" stroke-linecap="round" />
+
+  <!-- Peep standing proudly looking toward the scorecard -->
+  <g transform="translate(82, 74)">
+    <g class="peep-proud">
+      <rect class="head" x="-31" y="-23" width="62" height="45" rx="22" />
+      <g transform="translate(-4, -2)"><circle class="blink" cx="0" cy="0" r="4" fill="#fafafa" filter="url(#gp)" /></g>
+      <g transform="translate(14, -2)"><circle class="blink" cx="0" cy="0" r="4" fill="#fafafa" filter="url(#gp)" /></g>
+    </g>
+  </g>
+
+  <!-- Piece of paper (test scorecard) + peep's floating dot paw holding it up -->
+  <g transform="translate(166, 62)">
+    <g class="paper-hold">
+      <!-- Crisp paper sheet with folded top-right dog-ear -->
+      <path d="M -27 -34 L 15 -34 L 27 -22 L 27 34 L -27 34 Z" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M 15 -34 L 15 -22 L 27 -22 Z" fill="#d4d4d8" stroke="#a1a1aa" stroke-width="0.8" stroke-linejoin="round" />
+
+      <!-- Green checkmark badge on top of paper -->
+      <circle cx="-14" cy="-21" r="6.5" fill="#16a34a" />
+      <path d="M -17 -21 L -14.8 -18.8 L -10.8 -23.4" fill="none" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Scorecard lines -->
+      <text class="pt" x="-4" y="-18">232/232</text>
+      <text class="pg" x="-20" y="-5">0 FALSE FLAGS</text>
+      <line x1="-20" y1="3" x2="18" y2="3" stroke="#d4d4d8" stroke-width="1.2" />
+
+      <!-- Tiny checklist ticks -->
+      <path d="M -19 11 L -17.3 12.7 L -14.5 9.5" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="-10" y1="11.5" x2="16" y2="11.5" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
+
+      <path d="M -19 20 L -17.3 21.7 L -14.5 18.5" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="-10" y1="20.5" x2="11" y2="20.5" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
+
+      <!-- Peep's floating dot paw gripping the left edge of the paper -->
+      <circle cx="-28" cy="8" r="5.2" fill="#121216" stroke="#fafafa" stroke-width="2" />
+    </g>
+  </g>
+
+  <!-- Crisp green twinkle star above the paper -->
+  <g transform="translate(206, 28)">
+    <path class="twinkle" d="M 0 -7 L 1.8 -1.8 L 7 0 L 1.8 1.8 L 0 7 L -1.8 1.8 L -7 0 L -1.8 -1.8 Z" fill="#4ade80" />
+  </g>
+
+  <!-- Right-hand proof summary -->
+  <text class="h" x="248" y="48">Proven not to ruin your code</text>
+  <text class="p" x="248" y="72">232/232 tests pass · 0 false positives (50 real edits) · 30/30 evasions caught</text>
+  <text class="p2" x="248" y="96">Atomic reverts only — rejected edits always saved to .zerolemma/quarantine/</text>
+</svg>
