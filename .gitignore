@@ -1,0 +1,16 @@
+# .gitignore — Python / ZeroLemma Gate repository ignore rules.
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.zerolemma/
+.DS_Store
+Thumbs.db

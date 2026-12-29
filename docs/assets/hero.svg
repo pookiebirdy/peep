@@ -1,0 +1,53 @@
+<!-- hero.svg — GitHub README hero banner: peep little guy (••)/ looking around + smooth grey WATCHING... shimmer. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" width="720" height="150" role="img" aria-label="peep — local safety guard for AI coding">
+  <defs>
+    <linearGradient id="shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#52525b" />
+      <stop offset="35%" stop-color="#a1a1aa" />
+      <stop offset="50%" stop-color="#fafafa" />
+      <stop offset="65%" stop-color="#a1a1aa" />
+      <stop offset="100%" stop-color="#52525b" />
+      <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.4s" repeatCount="indefinite" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; }
+    .head { fill: #121216; stroke: #f4f4f5; stroke-width: 2.8; }
+    .eye { fill: #fafafa; }
+    .arm { stroke: #f4f4f5; stroke-width: 2.8; stroke-linecap: round; fill: none; }
+    .title { font: 700 28px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; letter-spacing: 0.03em; }
+    .by { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #71717a; }
+    .watch { font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: url(#shimmer); letter-spacing: 0.05em; }
+    .meta { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #71717a; }
+    .float { animation: flt 3.8s ease-in-out infinite; }
+    @keyframes flt { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+    .eyes { animation: look 12s ease-in-out infinite; }
+    @keyframes look {
+      0%, 28% { transform: translateX(0); }
+      33%, 42% { transform: translateX(-8px); }
+      46%, 50% { transform: translateX(0); }
+      55%, 64% { transform: translateX(8px); }
+      69%, 100% { transform: translateX(0); }
+    }
+    .el { transform-origin: 72px 75px; animation: blink 4.4s ease-in-out infinite; }
+    .er { transform-origin: 94px 75px; animation: blink 4.4s ease-in-out infinite; }
+    @keyframes blink { 0%, 91%, 100% { transform: scaleY(1); } 94%, 97% { transform: scaleY(0.1); } }
+  </style>
+  <rect class="card" x="1" y="1" width="718" height="148" rx="14" />
+  <g class="float">
+    <rect class="head" x="44" y="47" width="78" height="56" rx="28" />
+    <g class="eyes">
+      <circle class="eye el" cx="72" cy="75" r="5" filter="url(#glow)" />
+      <circle class="eye er" cx="94" cy="75" r="5" filter="url(#glow)" />
+    </g>
+    <path class="arm" d="M 124 88 L 138 66" />
+  </g>
+  <text class="title" x="172" y="66">peep</text>
+  <text class="by" x="252" y="65">by ZeroLemma</text>
+  <text class="watch" x="172" y="92">WATCHING...   local safety guard for AI coding</text>
+  <text class="meta" x="172" y="116">100% local · 0 LLM calls · 125ms start · 250 languages · 38+ AI tools</text>
+</svg>

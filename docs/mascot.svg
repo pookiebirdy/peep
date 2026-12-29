@@ -1,0 +1,163 @@
+<!-- mascot.svg — ZeroLemma Gate 60 FPS animated obsidian vector banner (look-around, coffee POP, typing, shimmer). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 140" width="540" height="140" role="img" aria-label="ZeroLemma Gate animated mascot">
+  <defs>
+    <pattern id="dotGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.8" fill="#1e1e24" />
+    </pattern>
+    <linearGradient id="greyShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#52525b" />
+      <stop offset="32%" stop-color="#9f9fa8" />
+      <stop offset="50%" stop-color="#fafafa" />
+      <stop offset="68%" stop-color="#9f9fa8" />
+      <stop offset="100%" stop-color="#52525b" />
+      <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.4s" repeatCount="indefinite" />
+    </linearGradient>
+    <linearGradient id="cardEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3f3f46" />
+      <stop offset="50%" stop-color="#27272a" />
+      <stop offset="100%" stop-color="#18181b" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .card { fill: #09090b; stroke: url(#cardEdge); stroke-width: 1.5; }
+    .head { fill: #111115; stroke: #e4e4e7; stroke-width: 2.6; }
+    .eye { fill: #fafafa; }
+    .arm { stroke: #e4e4e7; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+    .brand { font: 700 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; letter-spacing: 0.09em; }
+    .watch-txt { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: url(#greyShimmer); letter-spacing: 0.04em; }
+    .meta { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #71717a; }
+
+    .float-body { animation: gentleFloat 4s ease-in-out infinite; }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-2.5px); }
+    }
+
+    .eyes-track { animation: eyeLook 14s ease-in-out infinite; }
+    @keyframes eyeLook {
+      0%, 16%   { transform: translateX(0px); }
+      20%, 27%  { transform: translateX(-8px); }
+      30%, 34%  { transform: translateX(0px); }
+      38%, 62%  { transform: translateX(8px); }
+      66%, 72%  { transform: translateX(0px); }
+      76%, 92%  { transform: translateX(7px); }
+      96%, 100% { transform: translateX(0px); }
+    }
+
+    .eye-l { transform-origin: 58px 70px; animation: eyeBlink 4.6s ease-in-out infinite; }
+    .eye-r { transform-origin: 76px 70px; animation: eyeBlink 4.6s ease-in-out infinite; }
+    @keyframes eyeBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      94%, 97%      { transform: scaleY(0.1); }
+    }
+
+    /* Smooth horizontal slide of text block when coffee or laptop pops in! */
+    .text-slide { animation: textSlide 14s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @keyframes textSlide {
+      0%, 34%   { transform: translateX(0px); }
+      38%, 64%  { transform: translateX(30px); }
+      68%, 71%  { transform: translateX(0px); }
+      75%, 94%  { transform: translateX(46px); }
+      98%, 100% { transform: translateX(0px); }
+    }
+
+    /* Coffee mug elastic POP-in & POP-out right next to him */
+    .coffee-pop { transform-origin: 124px 79px; animation: mugPop 14s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    @keyframes mugPop {
+      0%, 36%   { opacity: 0; transform: scale(0.05); }
+      40%       { opacity: 1; transform: scale(1.16); }
+      43%, 61%  { opacity: 1; transform: scale(1); }
+      63%       { opacity: 1; transform: scale(1.14); }
+      66%, 100% { opacity: 0; transform: scale(0.05); }
+    }
+
+    .pop-burst { transform-origin: 124px 75px; animation: popFlash 14s ease-out infinite; }
+    @keyframes popFlash {
+      0%, 37%   { opacity: 0; transform: scale(0.3); }
+      39%       { opacity: 1; transform: scale(1.25); }
+      42%, 62%  { opacity: 0; transform: scale(1.45); }
+      64%       { opacity: 1; transform: scale(1.22); }
+      67%, 100% { opacity: 0; transform: scale(0.3); }
+    }
+
+    .steam-1 { fill: none; stroke: #a1a1aa; stroke-width: 1.6; stroke-linecap: round; animation: steamUp 2.0s ease-in-out infinite; }
+    .steam-2 { fill: none; stroke: #71717a; stroke-width: 1.5; stroke-linecap: round; animation: steamUp 2.0s ease-in-out 0.65s infinite; }
+    @keyframes steamUp {
+      0%   { opacity: 0; transform: translateY(5px); }
+      45%  { opacity: 0.9; transform: translateY(-2px); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    /* Mini glowing obsidian laptop typing skit */
+    .laptop-pop { transform-origin: 135px 80px; animation: laptopAnim 14s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    @keyframes laptopAnim {
+      0%, 73%   { opacity: 0; transform: scale(0.1); }
+      77%, 93%  { opacity: 1; transform: scale(1); }
+      97%, 100% { opacity: 0; transform: scale(0.1); }
+    }
+    .code-1 { animation: codeType 1.1s steps(5) infinite; }
+    .code-2 { animation: codeType 1.1s steps(5) 0.35s infinite; }
+    .cur { animation: blinkCur 0.6s steps(2) infinite; }
+    .key-lit-1 { animation: keyTap 0.45s steps(2) infinite; }
+    .key-lit-2 { animation: keyTap 0.45s steps(2) 0.22s infinite; }
+    @keyframes codeType { 0% { width: 4px; } 55% { width: 18px; } 100% { width: 28px; } }
+    @keyframes blinkCur { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+    @keyframes keyTap { 0%, 50% { fill: #fafafa; } 51%, 100% { fill: #3f3f46; } }
+  </style>
+
+  <rect class="card" x="1" y="1" width="538" height="138" rx="14" />
+  <rect x="2" y="2" width="536" height="136" rx="13" fill="url(#dotGrid)" opacity="0.65" />
+
+  <!-- Little Guy -->
+  <g class="float-body">
+    <rect class="head" x="34" y="46" width="64" height="48" rx="24" />
+    <g class="eyes-track">
+      <circle class="eye eye-l" cx="58" cy="70" r="4.5" filter="url(#glow)" />
+      <circle class="eye eye-r" cx="76" cy="70" r="4.5" filter="url(#glow)" />
+    </g>
+    <path class="arm" d="M 100 81 L 111 63" />
+  </g>
+
+  <!-- Coffee POP spark burst -->
+  <g class="pop-burst" stroke="#fafafa" stroke-width="1.7" stroke-linecap="round">
+    <line x1="126" y1="53" x2="126" y2="60" />
+    <line x1="126" y1="90" x2="126" y2="97" />
+    <line x1="108" y1="75" x2="115" y2="75" />
+    <line x1="137" y1="75" x2="144" y2="75" />
+    <line x1="113" y1="62" x2="118" y2="67" />
+    <line x1="139" y1="62" x2="134" y2="67" />
+  </g>
+
+  <!-- Coffee mug (POPs in & out right next to him — no sipping!) -->
+  <g class="coffee-pop">
+    <path class="steam-1" d="M 122 59 C 119 54, 125 50, 122 45" />
+    <path class="steam-2" d="M 130 59 C 127 54, 133 50, 130 45" />
+    <rect x="116" y="64" width="21" height="24" rx="4.5" fill="#18181b" stroke="#e4e4e7" stroke-width="2" />
+    <path d="M 137 69 C 144 69, 144 82, 137 82" fill="none" stroke="#e4e4e7" stroke-width="2" />
+    <line x1="114" y1="91" x2="139" y2="91" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
+  </g>
+
+  <!-- Glowing Mini Laptop + Keys (Typing Skit) -->
+  <g class="laptop-pop">
+    <rect x="115" y="54" width="44" height="29" rx="4" fill="#0d0d11" stroke="#a1a1aa" stroke-width="1.8" filter="url(#glow)" />
+    <rect class="code-1" x="121" y="61" width="16" height="2.8" rx="1" fill="#e4e4e7" />
+    <rect class="code-2" x="121" y="68" width="24" height="2.8" rx="1" fill="#a1a1aa" />
+    <rect class="cur" x="121" y="74" width="5" height="2.8" rx="0.6" fill="#fafafa" />
+    <rect x="110" y="86" width="54" height="6" rx="2.5" fill="#27272a" stroke="#71717a" stroke-width="1.2" />
+    <rect class="key-lit-1" x="118" y="88" width="6" height="2" rx="0.8" fill="#fafafa" />
+    <rect class="key-lit-2" x="134" y="88" width="6" height="2" rx="0.8" fill="#fafafa" />
+    <rect x="148" y="88" width="8" height="2" rx="0.8" fill="#52525b" />
+  </g>
+
+  <!-- Sliding Brand + Smooth Grey Shimmer WATCHING... -->
+  <g class="text-slide">
+    <text class="brand" x="132" y="60">ZEROLEMMA GATE</text>
+    <text class="watch-txt" x="132" y="82">WATCHING...   local AST firewall</text>
+    <text class="meta" x="132" y="102">250 languages · 125ms cold · 0 LLM calls</text>
+  </g>
+</svg>

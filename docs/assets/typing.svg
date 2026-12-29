@@ -1,0 +1,43 @@
+<!-- typing.svg — GitHub README "Code Freely" section banner: little guy typing on a glowing mini laptop. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" width="720" height="120" role="img" aria-label="Little guy typing at his mini laptop">
+  <defs>
+    <filter id="g2" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; }
+    .head { fill: #121216; stroke: #e4e4e7; stroke-width: 2.5; }
+    .eye { fill: #fafafa; }
+    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; }
+    .p { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
+    .el { transform-origin: 64px 60px; animation: bl 4.5s ease-in-out infinite; }
+    .er { transform-origin: 82px 60px; animation: bl 4.5s ease-in-out infinite; }
+    @keyframes bl { 0%, 91%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(0.1); } }
+    .bar1 { animation: t1 1.6s steps(5) infinite; }
+    .bar2 { animation: t2 1.6s steps(5) infinite; }
+    .cur { animation: cr 0.6s steps(2) infinite; }
+    .k1 { animation: kt 0.4s steps(2) infinite; }
+    .k2 { animation: kt 0.4s steps(2) 0.2s infinite; }
+    @keyframes t1 { 0% { width: 6px; } 45%, 100% { width: 32px; } }
+    @keyframes t2 { 0%, 35% { width: 0px; } 75%, 100% { width: 24px; } }
+    @keyframes cr { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+    @keyframes kt { 0%, 50% { fill: #fafafa; } 51%, 100% { fill: #3f3f46; } }
+  </style>
+  <rect class="card" x="1" y="1" width="718" height="118" rx="12" />
+  <rect class="head" x="34" y="36" width="66" height="48" rx="24" />
+  <circle class="eye el" cx="64" cy="60" r="4.3" filter="url(#g2)" />
+  <circle class="eye er" cx="82" cy="60" r="4.3" filter="url(#g2)" />
+  <rect x="112" y="38" width="50" height="33" rx="4" fill="#0d0d11" stroke="#a1a1aa" stroke-width="1.8" filter="url(#g2)" />
+  <rect class="bar1" x="118" y="46" width="24" height="3" rx="1" fill="#e4e4e7" />
+  <rect class="bar2" x="118" y="53" width="18" height="3" rx="1" fill="#a1a1aa" />
+  <rect x="118" y="60" width="14" height="3" rx="1" fill="#22c55e" />
+  <rect class="cur" x="135" y="60" width="4" height="3" rx="0.5" fill="#fafafa" />
+  <rect x="106" y="75" width="62" height="7" rx="2.5" fill="#27272a" stroke="#71717a" stroke-width="1.2" />
+  <rect class="k1" x="114" y="77.5" width="8" height="2.2" rx="0.8" fill="#fafafa" />
+  <rect class="k2" x="132" y="77.5" width="8" height="2.2" rx="0.8" fill="#52525b" />
+  <rect x="150" y="77.5" width="10" height="2.2" rx="0.8" fill="#52525b" />
+  <text class="h" x="188" y="52">Code freely across 250 languages</text>
+  <text class="p" x="188" y="76">Renames, bug fixes, and moves pass CLEAN. Auto-detects 38+ AI tools.</text>
+</svg>
