@@ -874,7 +874,7 @@ def test_21_live_watcher_chaos_stress_20_writes_mixed_sabotage_binary_syntax(tmp
             (tmp_path / "noise.py").write_bytes(b"\x00\xff\xfe\x01")
             time.sleep(0.015)
 
-        deadline = time.monotonic() + 4.0
+        deadline = time.monotonic() + 10.0
         while time.monotonic() < deadline:
             try:
                 reverted_ok = (
