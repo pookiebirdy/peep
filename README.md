@@ -22,6 +22,8 @@ peep
 
 ## Won't ruin your code
 
+> *A promise asks for faith. A test earns it.*
+
 <p align="center">
   <img src="docs/assets/proof.svg" alt="peep holding up test results: 232/232 passing, 0 false positives" width="760" />
 </p>

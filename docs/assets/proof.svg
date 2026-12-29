@@ -18,8 +18,8 @@
     .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #dcfce7; }
     .p { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
     .p2 { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #71717a; }
-    .pt { font: 700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #09090b; }
-    .pg { font: 700 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #15803d; }
+    .pt { font: 700 8.2px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #09090b; }
+    .pg { font: 700 6.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #15803d; }
 
     /* Proud gentle bounce while holding paper up */
     .peep-proud { animation: proudBob 5.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
@@ -69,32 +69,32 @@
   <g transform="translate(166, 62)">
     <g class="paper-hold">
       <!-- Crisp paper sheet with folded top-right dog-ear -->
-      <path d="M -27 -34 L 15 -34 L 27 -22 L 27 34 L -27 34 Z" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.2" stroke-linejoin="round" />
-      <path d="M 15 -34 L 15 -22 L 27 -22 Z" fill="#d4d4d8" stroke="#a1a1aa" stroke-width="0.8" stroke-linejoin="round" />
+      <path d="M -30 -34 L 24 -34 L 36 -22 L 36 34 L -30 34 Z" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M 24 -34 L 24 -22 L 36 -22 Z" fill="#d4d4d8" stroke="#a1a1aa" stroke-width="0.8" stroke-linejoin="round" />
 
       <!-- Green checkmark badge on top of paper -->
-      <circle cx="-14" cy="-21" r="6.5" fill="#16a34a" />
-      <path d="M -17 -21 L -14.8 -18.8 L -10.8 -23.4" fill="none" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="-18" cy="-21" r="5.5" fill="#16a34a" />
+      <path d="M -20.5 -21 L -18.6 -19.1 L -15.3 -22.8" fill="none" stroke="#fafafa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
 
-      <!-- Scorecard lines -->
-      <text class="pt" x="-4" y="-18">232/232</text>
-      <text class="pg" x="-20" y="-5">0 FALSE FLAGS</text>
-      <line x1="-20" y1="3" x2="18" y2="3" stroke="#d4d4d8" stroke-width="1.2" />
+      <!-- Scorecard lines (padded cleanly inside sheet margins) -->
+      <text class="pt" x="-10" y="-18">232/232</text>
+      <text class="pg" x="-23" y="-5">0 FALSE FLAGS</text>
+      <line x1="-23" y1="3" x2="27" y2="3" stroke="#d4d4d8" stroke-width="1.2" />
 
       <!-- Tiny checklist ticks -->
-      <path d="M -19 11 L -17.3 12.7 L -14.5 9.5" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <line x1="-10" y1="11.5" x2="16" y2="11.5" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
+      <path d="M -22 11 L -20.3 12.7 L -17.5 9.5" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="-13" y1="11.5" x2="23" y2="11.5" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
 
-      <path d="M -19 20 L -17.3 21.7 L -14.5 18.5" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <line x1="-10" y1="20.5" x2="11" y2="20.5" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
+      <path d="M -22 20 L -20.3 21.7 L -17.5 18.5" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="-13" y1="20.5" x2="16" y2="20.5" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
 
       <!-- Peep's floating dot paw gripping the left edge of the paper -->
-      <circle cx="-28" cy="8" r="5.2" fill="#121216" stroke="#fafafa" stroke-width="2" />
+      <circle cx="-31" cy="8" r="5.2" fill="#121216" stroke="#fafafa" stroke-width="2" />
     </g>
   </g>
 
   <!-- Crisp green twinkle star above the paper -->
-  <g transform="translate(206, 28)">
+  <g transform="translate(215, 28)">
     <path class="twinkle" d="M 0 -7 L 1.8 -1.8 L 7 0 L 1.8 1.8 L 0 7 L -1.8 1.8 L -7 0 L -1.8 -1.8 Z" fill="#4ade80" />
   </g>
 
