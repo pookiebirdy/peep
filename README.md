@@ -10,11 +10,9 @@
   <em>Creation is slow. Erasure is silent.</em>
 </p>
 
-You ask an AI to fix one bug. It says "Done!" and casually replaces half the file with `// ... existing code ...`, deletes a helper two other files still call, or wraps the crash in an empty `except: pass`.
-
 > *"Nothing moves faster than an AI saying 'Done!' right after replacing 80 lines with `// ... existing code ...`."* — **ZeroLemma**
 
-**peep** sits in your terminal and checks every file save locally with Tree-sitter (~1ms, no LLM, no cloud). If an AI takes a destructive shortcut, peep restores your clean copy safely and hands the AI the exact line and symbol to put back.
+**peep** runs locally in your terminal and checks every file save with Tree-sitter (~1ms, no LLM, no cloud). If an AI quietly deletes working functions, drops placeholder comments, or breaks callers in another file, peep restores your clean copy safely and hands the AI the exact line and symbol to put back.
 
 ```bash
 pip install zerolemma

@@ -145,13 +145,16 @@ class Config:
         else:
             rel = candidate
 
-        parts = rel.parts
+        posix_rel = rel.as_posix().replace("\\", "/")
+        while posix_rel.startswith("./"):
+            posix_rel = posix_rel[2:]
+        parts = [part for part in posix_rel.split("/") if part]
         if any(is_ignored_dir_name(part) for part in parts):
             return True
-
-        posix_rel = rel.as_posix().lstrip("./")
         for pattern in self.ignore:
-            norm = pattern.replace("\\", "/").lstrip("./")
+            norm = pattern.replace("\\", "/")
+            while norm.startswith("./"):
+                norm = norm[2:]
             if _match_glob(posix_rel, norm):
                 return True
         return False
