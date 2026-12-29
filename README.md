@@ -1,7 +1,7 @@
 <!-- README.md — Markdown, peep (ZeroLemma). Clean GitHub repository page with animated little-guy section banners. -->
 
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="peep — (••)/ local safety guard for AI coding" width="720" />
+  <img src="docs/assets/hero.svg" alt="peep — (••)/ local safety guard for AI coding" width="760" />
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@ peep
 ---
 
 <p align="center">
-  <img src="docs/assets/relax-coffee.svg" alt="Sit back and relax — he watches every save" width="720" />
+  <img src="docs/assets/relax-coffee.svg" alt="Sit back and relax — he watches every save" width="760" />
 </p>
 
 Run **`peep`** (or **`zl`**), pick your project folder (or hit `Enter` for the current one), and choose **Live Guard**. That's it — go back to building while he quietly peeks at every save in the background.
@@ -29,7 +29,7 @@ Run **`peep`** (or **`zl`**), pick your project folder (or hit `Enter` for the c
 ---
 
 <p align="center">
-  <img src="docs/assets/blocked.svg" alt="Slams the gate shut on silent sabotage" width="720" />
+  <img src="docs/assets/blocked.svg" alt="Slams the gate shut on silent sabotage" width="760" />
 </p>
 
 When an AI tries to cut corners, the gate slams shut and tells the AI **exactly** what to restore:
@@ -72,7 +72,7 @@ When an AI tries to cut corners, the gate slams shut and tells the AI **exactly*
 ---
 
 <p align="center">
-  <img src="docs/assets/typing.svg" alt="Code freely across 250 languages" width="720" />
+  <img src="docs/assets/typing.svg" alt="Code freely across 250 languages" width="760" />
 </p>
 
 Built so it **never fights normal coding**:
@@ -84,7 +84,7 @@ Built so it **never fights normal coding**:
 ---
 
 <p align="center">
-  <img src="docs/assets/pause.svg" alt="Press P anytime to let him nap" width="720" />
+  <img src="docs/assets/pause.svg" alt="Press P anytime to let him nap" width="760" />
 </p>
 
 You stay in full control with single-key live shortcuts while watching:

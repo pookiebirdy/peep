@@ -1,60 +1,125 @@
-<!-- relax-coffee.svg — GitHub README "Sit Back & Relax" section banner: coffee POPs in beside the little guy with steam. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" width="720" height="120" role="img" aria-label="Sit back and relax while the little guy guards your code">
+<!-- relax-coffee.svg — GitHub README "Sit Back & Relax" banner: peep lounging in a chair with a little coffee table, reaching out to hold the mug handle and sip smoothly. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 155" width="760" height="155" role="img" aria-label="peep sitting back in a chair with coffee on a little table">
   <defs>
     <filter id="g1" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="2" result="b" />
+      <feGaussianBlur stdDeviation="1.8" result="b" />
       <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
   </defs>
+
   <style>
     .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; }
-    .head { fill: #121216; stroke: #e4e4e7; stroke-width: 2.5; }
-    .eye { fill: #fafafa; }
-    .arm { stroke: #e4e4e7; stroke-width: 2.5; stroke-linecap: round; fill: none; }
     .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; }
     .p { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
-    .eyes { animation: stare 7s ease-in-out infinite; }
-    @keyframes stare { 0%, 15% { transform: translateX(0); } 22%, 75% { transform: translateX(7px); } 85%, 100% { transform: translateX(0); } }
-    .el { transform-origin: 58px 62px; animation: bl 4.2s ease-in-out infinite; }
-    .er { transform-origin: 76px 62px; animation: bl 4.2s ease-in-out infinite; }
-    @keyframes bl { 0%, 91%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(0.1); } }
-    .mug { transform-origin: 132px 72px; animation: pop 7s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
-    @keyframes pop {
-      0%, 14% { opacity: 0; transform: scale(0.05); }
-      20%     { opacity: 1; transform: scale(1.16); }
-      25%, 74%{ opacity: 1; transform: scale(1); }
-      79%     { opacity: 1; transform: scale(1.12); }
-      85%,100%{ opacity: 0; transform: scale(0.05); }
+    .furn { fill: #141418; stroke: #52525b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .shell { fill: #121216; stroke: #f4f4f5; stroke-width: 2.5; }
+
+    /* Peep lounges back in the chair, leans slightly forward to sip */
+    .sitter { animation: leanSip 8s ease-in-out infinite; }
+    @keyframes leanSip {
+      0%, 36%, 84%, 100% { transform: translate(0px, 0px) rotate(-6deg); }
+      46%, 72%           { transform: translate(5px, -1px) rotate(2deg); }
     }
-    .spark { transform-origin: 132px 68px; animation: sp 7s ease-out infinite; }
-    @keyframes sp {
-      0%, 15% { opacity: 0; transform: scale(0.3); }
-      19%     { opacity: 1; transform: scale(1.25); }
-      24%, 76%{ opacity: 0; transform: scale(1.4); }
-      80%     { opacity: 1; transform: scale(1.2); }
-      85%,100%{ opacity: 0; transform: scale(0.3); }
+
+    /* Normal eyes -> happy cozy ^ ^ arcs while sipping */
+    .eyes-open { animation: openEyes 8s linear infinite; }
+    @keyframes openEyes {
+      0%, 50%, 72%, 100% { opacity: 1; }
+      53%, 69%           { opacity: 0; }
     }
-    .st { fill: none; stroke: #a1a1aa; stroke-width: 1.6; stroke-linecap: round; animation: rise 2s ease-in-out infinite; }
-    @keyframes rise { 0% { opacity: 0; transform: translateY(4px); } 45% { opacity: 0.9; transform: translateY(-2px); } 100% { opacity: 0; transform: translateY(-9px); } }
+    .blink { animation: bl 4.4s ease-in-out infinite; }
+    @keyframes bl { 0%, 91%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(0.12); } }
+
+    .eyes-happy { opacity: 0; animation: happyEyes 8s linear infinite; }
+    @keyframes happyEyes {
+      0%, 50%, 72%, 100% { opacity: 0; }
+      53%, 69%           { opacity: 1; }
+    }
+
+    /* Mug stays steadily on the little table, lifted smoothly for a sip and placed right back down */
+    .mug-carry { animation: mugSip 8s ease-in-out infinite; }
+    @keyframes mugSip {
+      0%, 42%, 80%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      48%                { transform: translate(-18px, -10px) rotate(-6deg); }
+      54%, 68%           { transform: translate(-42px, -14px) rotate(-18deg); }
+      74%                { transform: translate(-16px, -8px) rotate(-4deg); }
+    }
+
+    /* Single smooth paw: rests on chair armrest, reaches mug handle, lifts and sips, sets mug down */
+    .paw-move { animation: pawAct 8s ease-in-out infinite; }
+    @keyframes pawAct {
+      0%, 34%, 88%, 100% { transform: translate(0px, 0px); }
+      42%                { transform: translate(44px, -11px); }
+      48%                { transform: translate(26px, -21px); }
+      54%, 68%           { transform: translate(3px, -20px); }
+      74%                { transform: translate(28px, -19px); }
+      80%                { transform: translate(44px, -11px); }
+    }
+
+    /* Continuous gentle steam rising from the mug */
+    .st { fill: none; stroke: #a1a1aa; stroke-width: 1.5; stroke-linecap: round; animation: rise 2.3s ease-in-out infinite; }
+    @keyframes rise {
+      0%   { opacity: 0; transform: translate(0px, 4px); }
+      45%  { opacity: 0.85; transform: translate(1px, -3px); }
+      100% { opacity: 0; transform: translate(-1px, -11px); }
+    }
   </style>
-  <rect class="card" x="1" y="1" width="718" height="118" rx="12" />
-  <rect class="head" x="34" y="38" width="66" height="48" rx="24" />
-  <g class="eyes">
-    <circle class="eye el" cx="58" cy="62" r="4.3" filter="url(#g1)" />
-    <circle class="eye er" cx="76" cy="62" r="4.3" filter="url(#g1)" />
+
+  <rect class="card" x="1" y="1" width="758" height="153" rx="14" />
+
+  <!-- Subtle floor line -->
+  <line x1="28" y1="132" x2="226" y2="132" stroke="#27272a" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Cozy armchair (backrest + seat + legs) -->
+  <path class="furn" d="M 42 52 C 38 52, 36 56, 38 62 L 49 108 L 62 108 L 53 58 C 52 54, 48 52, 42 52 Z" />
+  <rect class="furn" x="48" y="102" width="74" height="15" rx="6" />
+  <line x1="56" y1="117" x2="52" y2="132" stroke="#52525b" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="112" y1="117" x2="116" y2="132" stroke="#52525b" stroke-width="2.4" stroke-linecap="round" />
+
+  <!-- Little guy sitting comfortably inside the chair -->
+  <g transform="translate(86, 78)">
+    <g class="sitter">
+      <rect class="shell" x="-31" y="-23" width="62" height="45" rx="22" />
+      <g class="eyes-open">
+        <g transform="translate(-7, -1)"><circle class="blink" cx="0" cy="0" r="4" fill="#fafafa" filter="url(#g1)" /></g>
+        <g transform="translate(11, -1)"><circle class="blink" cx="0" cy="0" r="4" fill="#fafafa" filter="url(#g1)" /></g>
+      </g>
+      <g class="eyes-happy" fill="none" stroke="#fafafa" stroke-width="2.2" stroke-linecap="round">
+        <path d="M -12 0 Q -7 -5 -2 0" />
+        <path d="M 6 0 Q 11 -5 16 0" />
+      </g>
+    </g>
   </g>
-  <path class="arm" d="M 102 72 L 113 55" />
-  <g class="spark" stroke="#fafafa" stroke-width="1.6" stroke-linecap="round">
-    <line x1="132" y1="45" x2="132" y2="52" /><line x1="132" y1="84" x2="132" y2="91" />
-    <line x1="114" y1="68" x2="121" y2="68" /><line x1="143" y1="68" x2="150" y2="68" />
+
+  <!-- Chair front armrest -->
+  <path d="M 58 96 L 120 96 C 125 96, 127 100, 127 105 L 127 112" fill="none" stroke="#71717a" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Little side table right next to the chair -->
+  <rect class="furn" x="142" y="96" width="66" height="7" rx="3" />
+  <line x1="152" y1="103" x2="152" y2="132" stroke="#52525b" stroke-width="2.2" stroke-linecap="round" />
+  <line x1="198" y1="103" x2="198" y2="132" stroke="#52525b" stroke-width="2.2" stroke-linecap="round" />
+  <line x1="152" y1="120" x2="198" y2="120" stroke="#3f3f46" stroke-width="1.5" />
+  <!-- Coaster always sitting on the table -->
+  <line x1="160" y1="95" x2="188" y2="95" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round" />
+
+  <!-- Coffee mug (stays steadily on the table; handle faces peep so he actually grabs and lifts it!) -->
+  <g transform="translate(174, 83)">
+    <g class="mug-carry">
+      <path class="st" d="M -4 -14 C -7 -19, -1 -23, -4 -28" />
+      <path class="st" style="animation-delay:0.85s" d="M 4 -14 C 1 -19, 7 -23, 4 -28" />
+      <!-- Mug handle facing peep on the left -->
+      <path d="M -10 -6 C -18 -6, -18 5, -10 5" fill="none" stroke="#f4f4f5" stroke-width="2" />
+      <!-- Mug cup -->
+      <rect x="-10" y="-11" width="21" height="22" rx="4" fill="#18181b" stroke="#f4f4f5" stroke-width="2" />
+    </g>
   </g>
-  <g class="mug">
-    <path class="st" d="M 128 52 C 125 47, 131 43, 128 38" />
-    <path class="st" style="animation-delay:0.65s" d="M 136 52 C 133 47, 139 43, 136 38" />
-    <rect x="122" y="57" width="20" height="23" rx="4" fill="#18181b" stroke="#f4f4f5" stroke-width="2" />
-    <path d="M 142 62 C 149 62, 149 74, 142 74" fill="none" stroke="#f4f4f5" stroke-width="2" />
-    <line x1="120" y1="84" x2="144" y2="84" stroke="#52525b" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Single continuous paw that rests on armrest, grabs the mug handle cleanly, sips, and sets it back -->
+  <g transform="translate(114, 94)">
+    <circle class="paw-move" cx="0" cy="0" r="5.2" fill="#121216" stroke="#f4f4f5" stroke-width="2" />
   </g>
-  <text class="h" x="180" y="52">Sit back and relax — he watches every save</text>
-  <text class="p" x="180" y="76">Launch once in 125ms. Clean saves stay quiet; bad edits revert safely.</text>
+
+  <!-- Right-hand copy -->
+  <text class="h" x="248" y="68">Sit back and relax — he watches every save</text>
+  <text class="p" x="248" y="94">Launch once in 125ms. Clean saves stay quiet; bad edits revert safely.</text>
 </svg>
