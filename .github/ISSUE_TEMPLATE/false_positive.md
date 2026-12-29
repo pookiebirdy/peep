@@ -1,23 +1,21 @@
 ---
-name: False Positive Report
-about: Report a legitimate edit that ZeroLemma Gate flagged by mistake
+name: False positive
+about: Report a normal edit that peep flagged by mistake
 labels: false-positive
 ---
 
-# false_positive.md — GitHub issue template for ZeroLemma Gate false positives.
-
-**Language:** (Python / JS / TS / C++ / C# / Go / Rust)
+**Language:** (e.g. Python, TypeScript, Luau, C++)
 **Rule triggered:** (e.g. ZL002, ZL004, ZL006, ZL010)
 
-### Before snippet
+### Before
 ```
 paste before code
 ```
 
-### After snippet
+### After
 ```
 paste after code
 ```
 
-### Expected behavior
-Why this edit is legitimate and should pass CLEAN.
+### Why this edit should pass CLEAN
+...

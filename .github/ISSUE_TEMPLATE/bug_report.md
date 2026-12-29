@@ -1,16 +1,17 @@
 ---
-name: Bug Report
-about: Report a crash, missed sabotage, or CLI problem in ZeroLemma Gate
+name: Bug report
+about: Report a crash, missed sabotage, or CLI issue in peep
 labels: bug
 ---
 
-# bug_report.md — GitHub issue template for ZeroLemma Gate bugs.
+**OS & shell:** (e.g. Windows 11 PowerShell / macOS zsh / Ubuntu bash)
+**Python & `peep --version`:**
 
-**OS & Shell:** (e.g. Windows 11 PowerShell / macOS zsh / Ubuntu bash)
-**Python & `zl --version`:**
+### What happened
+...
 
 ### Steps to reproduce
 1. ...
 
-### Expected vs actual behavior
+### Expected behavior
 ...
