@@ -1,12 +1,18 @@
-<!-- README.md — Markdown, peep (ZeroLemma). Clean GitHub repository page with animated little-guy section banners. -->
+<!-- README.md — Markdown, peep (ZeroLemma). Clear headlines, distilled philosophy, and color-coded animated little-guy banners. -->
 
 <p align="center">
   <img src="docs/assets/hero.svg" alt="peep — (••)/ local safety guard for AI coding" width="760" />
 </p>
 
+<h1 align="center">Keep every line you earned.</h1>
+
 <p align="center">
-  <strong>Stop AI coding tools from quietly deleting functions, dropping <code>// ... existing code ...</code>, or breaking other files.</strong><br />
-  100% local · Zero LLM calls · ~1ms per edit · Works with Claude Code, Cursor, Codex, ChatGPT, Windsurf, Copilot &amp; more.
+  <em>Creation is slow. Erasure is silent.</em><br />
+  <strong>peep</strong> helps you ship faster with AI without fear — watching every save locally in ~1ms so an assistant can never quietly delete working functions, drop <code>// ... existing code ...</code>, or break another file behind your back.
+</p>
+
+<p align="center">
+  100% local · Zero LLM calls · Works with Claude Code, Cursor, Codex, ChatGPT, Windsurf, Copilot &amp; more
 </p>
 
 ```bash
@@ -16,26 +22,34 @@ peep
 
 ---
 
+## Build without looking over your shoulder
+
+> *Peace of mind is not the absence of motion — it is knowing the floor will hold.*
+
 <p align="center">
   <img src="docs/assets/relax-coffee.svg" alt="Sit back and relax — he watches every save" width="760" />
 </p>
 
-Run **`peep`** (or **`zl`**), pick your project folder (or hit `Enter` for the current one), and choose **Live Guard**. That's it — go back to building while he quietly peeks at every save in the background.
+Start **`peep`** (or **`zl`**), pick your project folder (or hit `Enter` for the current one), and choose **Live Guard**. Keep your attention on what you're creating instead of babysitting every diff.
 
-- **Instant startup:** ~125ms cold snapshot, ~68ms warm start.
-- **Zero noise:** Normal edits stay silent so your terminal never gets spammed.
-- **Zero data loss:** If an AI sabotages a file, he restores your clean copy atomically and saves the rejected edit to `.zerolemma/quarantine/`.
+- **Starts in a blink:** ~125ms cold snapshot, ~68ms warm start.
+- **Speaks only when needed:** Clean edits pass in complete silence.
+- **Nothing is ever lost:** Bad AI edits roll back atomically and save the rejected version to `.zerolemma/quarantine/`.
 
 ---
+
+## Stop what hides in plain sight
+
+> *A guard that only complains is noise. A guard that names the flaw teaches the tool to fix itself.*
 
 <p align="center">
   <img src="docs/assets/blocked.svg" alt="Slams the gate shut on silent sabotage" width="760" />
 </p>
 
-When an AI tries to cut corners, the gate slams shut and tells the AI **exactly** what to restore:
+AI rarely announces what it threw away. **`peep`** catches the five silent shortcuts that break real projects — and tells the AI **exactly** which file, line, and function to restore:
 
 - **Lazy truncation** — catches `// ... existing code ...`, `# rest of implementation`, and placeholder comments.
-- **Stealth deletions** — catches deleted functions, methods, classes, and silently wiped code blocks.
+- **Stealth deletions** — catches silently removed functions, methods, classes, and wiped code blocks.
 - **Broken callers** — repo-wide call graph catches deleted or changed signatures that break other files.
 - **Fake fixes &amp; fake tests** — catches newly added empty `try/catch`, `except: pass`, deleted assertions, and `@skip`.
 - **Broken syntax** — catches missing braces/colons immediately without spamming false errors.
@@ -71,23 +85,31 @@ When an AI tries to cut corners, the gate slams shut and tells the AI **exactly*
 
 ---
 
+## Quiet during craft. Loud only when it matters.
+
+> *The finest guardrail is invisible to honest work.*
+
 <p align="center">
   <img src="docs/assets/typing.svg" alt="Code freely across 250 languages" width="760" />
 </p>
 
-Built so it **never fights normal coding**:
+Protection that interrupts real engineering gets turned off. **`peep`** understands structure so real progress never gets flagged:
 
-- **Renames &amp; refactors pass `CLEAN`:** AST structural fingerprinting detects function renames and cross-file moves automatically.
+- **Renames &amp; refactors pass `CLEAN`:** AST structural fingerprinting recognizes renamed functions and cross-file moves automatically.
 - **250 languages locally:** Tree-sitter + multi-family structural engine covering Python, JS/TS, C/C++, C#, Go, Rust, Luau, Lua, Java, Kotlin, Swift, Zig, Ruby, PHP, GLSL, PowerShell, SQL, and 230+ more (`peep languages`).
 - **Auto-detects 38+ AI tools:** Run `peep connect` once to wire hooks + `.zerolemma/BLOCKED.md` feedback directly into Claude Code, Cursor, Codex, ChatGPT, Windsurf, Aider, OpenClaw, Hermes, and Copilot (`peep radar`).
 
 ---
 
+## You hold the reins
+
+> *Discipline serves the builder — never the reverse.*
+
 <p align="center">
   <img src="docs/assets/pause.svg" alt="Press P anytime to let him nap" width="760" />
 </p>
 
-You stay in full control with single-key live shortcuts while watching:
+Doing an intentional teardown or big manual refactor? Control `peep` with a single keystroke:
 
 | Key | Action |
 |---|---|
@@ -124,5 +146,5 @@ peep mcp                   # Stdio MCP server exposing verify_code_edit(file_pat
 ---
 
 <p align="center">
-  MIT License · ZeroLemma · <code>\(••)/</code>
+  <em>Trust what you verify.</em> · MIT License · ZeroLemma · <code>\(••)/</code>
 </p>

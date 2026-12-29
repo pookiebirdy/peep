@@ -17,6 +17,10 @@
       <feGaussianBlur stdDeviation="2.6" result="b" />
       <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
+    <radialGradient id="heroGlow" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#f4f4f5" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
     <clipPath id="stageClip">
       <rect x="14" y="10" width="256" height="155" rx="10" />
     </clipPath>
@@ -158,6 +162,7 @@
   <!-- Left animated stage -->
   <g clip-path="url(#stageClip)">
     <g class="stage-cam">
+      <ellipse cx="105" cy="105" rx="95" ry="62" fill="url(#heroGlow)" />
       <line x1="26" y1="146" x2="256" y2="146" stroke="#27272a" stroke-width="1.4" stroke-linecap="round" />
       <ellipse cx="86" cy="146" rx="28" ry="3.5" fill="#18181b" />
 

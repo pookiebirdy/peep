@@ -1,15 +1,20 @@
 <!-- typing.svg — GitHub README "Code Freely" banner: peep smoothly typing with both paws at his desk laptop while CLEAN lights up. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 135" width="760" height="135" role="img" aria-label="peep smoothly typing on a laptop at his desk">
   <defs>
+    <radialGradient id="flowGlow" cx="55%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.16" />
+      <stop offset="65%" stop-color="#15803d" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
     <filter id="g2" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="2" result="b" />
       <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
     </filter>
   </defs>
   <style>
-    .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; }
+    .card { fill: #09090b; stroke: #1b3626; stroke-width: 1.5; }
     .head { fill: #121216; stroke: #f4f4f5; stroke-width: 2.5; }
-    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; }
+    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #dcfce7; }
     .p { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
     .bob { animation: headBob 1.8s ease-in-out infinite; }
     @keyframes headBob { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(0px, -1.8px); } }
@@ -33,8 +38,11 @@
 
   <rect class="card" x="1" y="1" width="758" height="133" rx="14" />
 
+  <!-- Calm emerald monitor glow (color theory: 555nm flow & green light) -->
+  <ellipse cx="145" cy="68" rx="108" ry="56" fill="url(#flowGlow)" />
+
   <!-- Desk surface -->
-  <line x1="28" y1="108" x2="218" y2="108" stroke="#3f3f46" stroke-width="2" stroke-linecap="round" />
+  <line x1="28" y1="108" x2="218" y2="108" stroke="#244230" stroke-width="2" stroke-linecap="round" />
 
   <!-- Peep sitting focused at his laptop -->
   <g transform="translate(76, 68)">
@@ -46,7 +54,7 @@
   </g>
 
   <!-- Laptop screen + keyboard sitting on the desk -->
-  <rect x="134" y="42" width="64" height="44" rx="5" fill="#0d0d12" stroke="#a1a1aa" stroke-width="1.8" filter="url(#g2)" />
+  <rect x="134" y="42" width="64" height="44" rx="5" fill="#0b1410" stroke="#4ade80" stroke-opacity="0.7" stroke-width="1.8" filter="url(#g2)" />
   <rect class="bar1" x="142" y="51" width="32" height="3.5" rx="1.2" fill="#e4e4e7" />
   <rect class="bar2" x="142" y="59" width="24" height="3.5" rx="1.2" fill="#a1a1aa" />
   <rect x="142" y="67" width="16" height="3.5" rx="1.2" fill="#22c55e" />

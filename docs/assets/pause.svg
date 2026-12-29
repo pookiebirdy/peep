@@ -1,9 +1,16 @@
 <!-- pause.svg — GitHub README "Pause Anytime" banner: peep snoozing peacefully on a cushion with golden z Z z. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 125" width="760" height="125" role="img" aria-label="peep napping peacefully when paused with P">
+  <defs>
+    <radialGradient id="duskGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.18" />
+      <stop offset="60%" stop-color="#312e81" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
   <style>
-    .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; }
-    .head { fill: #121216; stroke: #eab308; stroke-width: 2.4; }
-    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; }
+    .card { fill: #09090b; stroke: #272742; stroke-width: 1.5; }
+    .head { fill: #12121a; stroke: #eab308; stroke-width: 2.4; }
+    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fef9c3; }
     .p { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
     .nap { animation: breathe 3.6s ease-in-out infinite; }
     @keyframes breathe {
@@ -19,10 +26,12 @@
   </style>
 
   <rect class="card" x="1" y="1" width="758" height="123" rx="14" />
-  <line x1="28" y1="102" x2="210" y2="102" stroke="#27272a" stroke-width="1.4" stroke-linecap="round" />
+  <!-- Twilight indigo nocturne glow paired with moonlit gold (split-complementary rest) -->
+  <ellipse cx="112" cy="64" rx="102" ry="52" fill="url(#duskGlow)" />
+  <line x1="28" y1="102" x2="210" y2="102" stroke="#2e2b4d" stroke-width="1.4" stroke-linecap="round" />
 
   <!-- Cozy nap pillow -->
-  <rect x="44" y="88" width="96" height="13" rx="6.5" fill="#18181b" stroke="#52525b" stroke-width="1.6" />
+  <rect x="44" y="88" width="96" height="13" rx="6.5" fill="#181826" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1.6" />
 
   <!-- Sleeping peep gently breathing -->
   <g transform="translate(92, 66)">

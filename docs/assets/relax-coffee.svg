@@ -1,6 +1,11 @@
 <!-- relax-coffee.svg — GitHub README "Sit Back & Relax" banner: peep lounging in a chair, smoothly grabbing mug by handle, tilting deep to drink, and setting it back on the little table. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 155" width="760" height="155" role="img" aria-label="peep sitting back in a chair drinking coffee from a little table">
   <defs>
+    <radialGradient id="warmGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.16" />
+      <stop offset="60%" stop-color="#b45309" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
     <filter id="g1" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="1.8" result="b" />
       <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
@@ -8,11 +13,11 @@
   </defs>
 
   <style>
-    .card { fill: #09090b; stroke: #27272a; stroke-width: 1.5; }
-    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; }
+    .card { fill: #09090b; stroke: #3b2d1d; stroke-width: 1.5; }
+    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fef3c7; }
     .p { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
-    .furn { fill: #141418; stroke: #52525b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .shell { fill: #121216; stroke: #f4f4f5; stroke-width: 2.5; }
+    .furn { fill: #161412; stroke: #6b5b49; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .shell { fill: #121216; stroke: #fef3c7; stroke-width: 2.5; }
 
     /* Silky-smooth lounge posture: relaxes back -> leans gently forward to meet mug -> tilts head slightly back while drinking -> settles cozily */
     .sitter { animation: leanSip 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
@@ -65,8 +70,8 @@
       82%                { transform: translate(44px, -11px); }
     }
 
-    /* Continuous gentle steam wisps curling up from the coffee */
-    .st { fill: none; stroke: #a1a1aa; stroke-width: 1.5; stroke-linecap: round; animation: rise 2.4s ease-in-out infinite; }
+    /* Warm amber steam wisps curling up from the coffee */
+    .st { fill: none; stroke: #f59e0b; stroke-opacity: 0.7; stroke-width: 1.5; stroke-linecap: round; animation: rise 2.4s ease-in-out infinite; }
     @keyframes rise {
       0%   { opacity: 0; transform: translate(0px, 4px); }
       45%  { opacity: 0.85; transform: translate(1px, -3px); }
@@ -76,8 +81,11 @@
 
   <rect class="card" x="1" y="1" width="758" height="153" rx="14" />
 
+  <!-- Warm 2700K amber lounge glow (color theory: comfort & safety) -->
+  <ellipse cx="128" cy="88" rx="115" ry="64" fill="url(#warmGlow)" />
+
   <!-- Subtle floor line -->
-  <line x1="28" y1="132" x2="226" y2="132" stroke="#27272a" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="28" y1="132" x2="226" y2="132" stroke="#3b2d1d" stroke-width="1.5" stroke-linecap="round" />
 
   <!-- Cozy armchair (backrest + seat + legs) -->
   <path class="furn" d="M 42 52 C 38 52, 36 56, 38 62 L 49 108 L 62 108 L 53 58 C 52 54, 48 52, 42 52 Z" />
@@ -116,8 +124,9 @@
     <g class="mug-carry">
       <path class="st" d="M -4 -14 C -7 -19, -1 -23, -4 -28" />
       <path class="st" style="animation-delay:0.85s" d="M 4 -14 C 1 -19, 7 -23, 4 -28" />
-      <path d="M -10 -6 C -18 -6, -18 5, -10 5" fill="none" stroke="#f4f4f5" stroke-width="2" />
-      <rect x="-10" y="-11" width="21" height="22" rx="4" fill="#18181b" stroke="#f4f4f5" stroke-width="2" />
+      <path d="M -10 -6 C -18 -6, -18 5, -10 5" fill="none" stroke="#fde68a" stroke-width="2" />
+      <rect x="-10" y="-11" width="21" height="22" rx="4" fill="#1c1610" stroke="#fde68a" stroke-width="2" />
+      <line x1="-6" y1="-6" x2="7" y2="-6" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
     </g>
   </g>
 

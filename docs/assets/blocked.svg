@@ -1,6 +1,10 @@
 <!-- blocked.svg — GitHub README "What He Blocks" banner: deadpan peep cleanly slamming red gate onto sabotaged code. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 135" width="760" height="135" role="img" aria-label="Deadpan peep slamming the red gate shut on silent AI sabotage">
   <defs>
+    <radialGradient id="redGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
     <filter id="gr" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="2.4" result="b" />
       <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
@@ -9,7 +13,7 @@
   <style>
     .card { fill: #09090b; stroke: #3f1d20; stroke-width: 1.5; }
     .head { fill: #180b0d; stroke: #ef4444; stroke-width: 2.6; }
-    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fafafa; }
+    .h { font: 700 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fee2e2; }
     .p { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #a1a1aa; }
     .tag { font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #ef4444; }
     .code { font: 500 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fca5a5; }
@@ -36,7 +40,8 @@
   </style>
 
   <rect class="card" x="1" y="1" width="758" height="133" rx="14" />
-  <line x1="28" y1="112" x2="218" y2="112" stroke="#2f1518" stroke-width="1.4" stroke-linecap="round" />
+  <ellipse cx="128" cy="70" rx="108" ry="56" fill="url(#redGlow)" />
+  <line x1="28" y1="112" x2="218" y2="112" stroke="#3f1d20" stroke-width="1.4" stroke-linecap="round" />
 
   <!-- Deadpan peep (clean flat red eyes, zero goofy grin/frown) -->
   <g transform="translate(76, 70)">
