@@ -260,3 +260,76 @@ def test_zl_mascot_list_and_direct_playback() -> None:
     for anim_id, _ in MASCOT_SHOWCASE_CATALOG:
         play_mascot_animation(anim_id, console=con, frame_delay_s=0.0)
     assert len(buf.getvalue().splitlines()) >= len(MASCOT_SHOWCASE_CATALOG)
+
+
+def test_freebuff_detection_and_targeted_connect_cli(tmp_path: Path) -> None:
+    from zerolemma.ai_detect import detect_ai_tools
+    from zerolemma.ai_feedback import load_setup_state
+
+    # Simulate Freebuff running via process snapshot + node cmdline
+    report = detect_ai_tools(
+        tmp_path,
+        process_snapshot_fn=lambda: ({"freebuff.exe"}, ["node freebuff"]),
+        which_fn=lambda name: "/usr/bin/freebuff" if name == "freebuff" else None,
+        home_dir=tmp_path / "home",
+    )
+    ids = {t.id for t in report.running_tools}
+    assert "freebuff" in ids
+
+    # Targeted `peep connect --tools freebuff` wires knowledge.md + AGENTS.md without unwanted IDE dotfiles
+    res = RUNNER.invoke(app, ["connect", str(tmp_path), "--tools", "freebuff"])
+    assert res.exit_code == EXIT_CLEAN
+    knowledge_md = (tmp_path / "knowledge.md").read_text(encoding="utf-8")
+    assert ".zerolemma/BLOCKED.md" in knowledge_md
+    assert "<!-- zerolemma:start -->" in knowledge_md
+    assert (tmp_path / "AGENTS.md").is_file()
+    assert not (tmp_path / ".cursor" / "hooks.json").exists()
+
+    state = load_setup_state(tmp_path)
+    assert state["completed"] is True
+    assert "Freebuff" in state["tools"]
+
+
+def test_first_time_setup_wizard_auto_connects_freebuff_and_persists(tmp_path: Path) -> None:
+    from zerolemma.ai_detect import DetectedAITool, RadarReport
+    from zerolemma.ai_feedback import load_setup_state
+
+    fake_radar = RadarReport(
+        tools=[
+            DetectedAITool(
+                id="freebuff",
+                name="Freebuff",
+                kind="cli_agent",
+                running=True,
+                installed=True,
+                configured_in_repo=False,
+                integration_mode="knowledge.md + AGENTS.md + .zerolemma/BLOCKED.md",
+                evidence=("running",),
+                rule_file="knowledge.md",
+            )
+        ],
+        running_process_count=12,
+    )
+
+    # Enter (current folder) -> Enter (auto-connect detected Freebuff!) -> "5" (exit)
+    answers = iter(["", "", "5"])
+    buf = io.StringIO()
+    console = Console(file=buf, force_terminal=True, no_color=True, highlight=False, width=160)
+
+    rc = run_launcher(
+        console=console,
+        prompt_fn=lambda _msg: next(answers),
+        radar_fn=lambda _p: fake_radar,
+        no_mascot=True,
+        initial_dir=tmp_path,
+        first_run_setup=True,
+    )
+    assert rc == 0
+    out = buf.getvalue()
+    assert "First-Time Setup" in out
+    assert "Freebuff [OPEN]" in out
+    assert "AI Connected:" in out
+    assert "Freebuff" in out
+    assert (tmp_path / "knowledge.md").is_file()
+    assert (tmp_path / "AGENTS.md").is_file()
+    assert load_setup_state(tmp_path)["completed"] is True

@@ -14,13 +14,14 @@ from zerolemma.rules.base import CheckResult
 from zerolemma.snapshots import ZEROLEMMA_DIR, _write_text_atomic
 
 BLOCKED_NOTICE_FILENAME = "BLOCKED.md"
+SETUP_STATE_FILENAME = "setup.json"
 _RULE_START_MARKER = "<!-- zerolemma:start -->"
 _RULE_END_MARKER = "<!-- zerolemma:end -->"
 
 AGENT_RULE_BLOCK = (
     f"{_RULE_START_MARKER}\n"
-    "## ZeroLemma Gate (Active Code Guard)\n"
-    "This repository is protected by ZeroLemma Gate (`zl`).\n"
+    "## peep / ZeroLemma Gate (Active Code Guard)\n"
+    "This repository is protected by peep / ZeroLemma Gate (`peep` / `zl`).\n"
     "- Never replace existing code with `// ... existing code ...` placeholders, silently delete unrelated functions, swallow errors with empty `except`/`catch` blocks, or delete test assertions.\n"
     "- If a file edit is blocked, reverted, or `.zerolemma/BLOCKED.md` exists, **read `.zerolemma/BLOCKED.md` immediately**, fix every listed violation, and re-apply only the requested change.\n"
     f"{_RULE_END_MARKER}\n"
@@ -315,7 +316,16 @@ def install_agent_rules(
     base = Path(root).resolve()
     targets: list[Path] = [base / "AGENTS.md"]
     seen: set[Path] = {targets[0]}
-    for optional in ("CLAUDE.md", ".cursorrules", ".windsurfrules", "GEMINI.md", ".clinerules", ".roorules"):
+    for optional in (
+        "knowledge.md",
+        "CLAUDE.md",
+        ".cursorrules",
+        ".windsurfrules",
+        "GEMINI.md",
+        ".clinerules",
+        ".roorules",
+        ".github/copilot-instructions.md",
+    ):
         candidate = base / optional
         if candidate.is_file() and candidate not in seen:
             targets.append(candidate)
@@ -333,6 +343,99 @@ def install_agent_rules(
     return [_upsert_agent_rule_file(p) for p in targets]
 
 
+def setup_state_path(root: Path) -> Path:
+    """Return `.zerolemma/setup.json` for storing first-time AI connection state."""
+    return Path(root).resolve() / ZEROLEMMA_DIR / SETUP_STATE_FILENAME
+
+
+def load_setup_state(root: Path) -> dict[str, Any]:
+    """Load persisted first-time AI setup state for a project, or empty dict if never run."""
+    return _load_json_dict(setup_state_path(root))
+
+
+def save_setup_state(
+    root: Path,
+    *,
+    tools: list[str],
+    connected_files: list[str] | None = None,
+    skipped: bool = False,
+) -> Path:
+    """Atomically record completed first-time AI setup for `root`."""
+    from zerolemma import __version__
+
+    dest = setup_state_path(root)
+    payload: dict[str, Any] = {
+        "completed": True,
+        "skipped": bool(skipped),
+        "tools": list(dict.fromkeys(tools)),
+        "connected_files": list(dict.fromkeys(connected_files or [])),
+        "version": __version__,
+    }
+    _write_text_atomic(dest, json.dumps(payload, indent=2) + "\n")
+    return dest
+
+
+def connect_selected_ai_tools(
+    root: Path,
+    tool_ids: list[str],
+) -> dict[str, list[Path]]:
+    """Connect only the selected AI tools by installing their exact hooks and rule files."""
+    from zerolemma.ai_detect import AI_TOOL_SPECS
+
+    base = Path(root).resolve()
+    spec_by_id = {spec.id: spec for spec in AI_TOOL_SPECS}
+    normalized = [t.strip().lower() for t in tool_ids if t and t.strip()]
+
+    result: dict[str, list[Path]] = {}
+    extra_rules: list[str] = []
+    connected_names: list[str] = []
+
+    for tid in normalized:
+        if tid in ("claude", "claude-code"):
+            result.setdefault("claude", []).append(install_claude_hook(base))
+            extra_rules.append("CLAUDE.md")
+            connected_names.append("Claude Code")
+        elif tid == "cursor":
+            result.setdefault("cursor", []).append(install_cursor_hook(base))
+            extra_rules.append(".cursorrules")
+            connected_names.append("Cursor")
+        elif tid in ("freebuff", "codebuff"):
+            extra_rules.append("knowledge.md")
+            connected_names.append("Freebuff" if tid == "freebuff" else "Codebuff")
+        elif tid == "windsurf":
+            extra_rules.append(".windsurfrules")
+            connected_names.append("Windsurf")
+        elif tid in ("copilot", "vscode-copilot"):
+            extra_rules.append(".github/copilot-instructions.md")
+            connected_names.append("VS Code / Copilot")
+        elif tid in ("gemini", "gemini-cli"):
+            extra_rules.append("GEMINI.md")
+            connected_names.append("Gemini CLI")
+        elif tid in spec_by_id:
+            spec = spec_by_id[tid]
+            if spec.rule_file:
+                extra_rules.append(spec.rule_file)
+            connected_names.append(spec.name)
+        else:
+            connected_names.append(tid)
+
+    rule_paths = install_agent_rules(base, extra_rule_files=list(dict.fromkeys(extra_rules)))
+    result["rules"] = rule_paths
+
+    all_files = [
+        p.relative_to(base).as_posix()
+        for group in result.values()
+        for p in group
+    ]
+    save_setup_state(
+        base,
+        tools=connected_names or ["AGENTS.md"],
+        connected_files=all_files,
+        skipped=False,
+    )
+    return result
+
+
 def connect_all_ai_tools(
     root: Path,
     *,
@@ -343,17 +446,28 @@ def connect_all_ai_tools(
 
     base = Path(root).resolve()
     extra_rules: list[str] = []
+    detected_names: list[str] = ["Claude Code", "Cursor"]
     if auto_detect:
         try:
             report = detect_ai_tools(base)
             # Wire rule files for any currently RUNNING AI tool (keeps repo clean of unused dotfiles).
             running_only = [t.rule_file for t in report.running_tools if t.rule_file]
             extra_rules = list(dict.fromkeys(running_only)) or detected_rule_files(report)[:0]
+            for t in report.running_tools:
+                if t.name not in detected_names:
+                    detected_names.append(t.name)
         except Exception:
             extra_rules = []
 
-    return {
+    installed = {
         "claude": [install_claude_hook(base)],
         "cursor": [install_cursor_hook(base)],
         "rules": install_agent_rules(base, extra_rule_files=extra_rules),
     }
+    all_files = [
+        p.relative_to(base).as_posix()
+        for group in installed.values()
+        for p in group
+    ]
+    save_setup_state(base, tools=detected_names, connected_files=all_files, skipped=False)
+    return installed

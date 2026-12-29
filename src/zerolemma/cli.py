@@ -14,7 +14,12 @@ import typer
 
 from zerolemma import __version__
 from zerolemma.ai_detect import detect_ai_tools
-from zerolemma.ai_feedback import build_ai_paste_message, connect_all_ai_tools, copy_to_clipboard
+from zerolemma.ai_feedback import (
+    build_ai_paste_message,
+    connect_all_ai_tools,
+    connect_selected_ai_tools,
+    copy_to_clipboard,
+)
 from zerolemma.config import CONFIG_FILENAME, ConfigError, load_config, write_default_config
 from zerolemma.engine import (
     aggregate_status,
@@ -1182,17 +1187,27 @@ def mascot_command(
 def connect_command(
     path: Optional[Path] = typer.Argument(
         None,
-        help="Project folder to wire up with Claude Code, Cursor, and universal AI agent notice rules.",
+        help="Project folder to wire up with your AI tool(s) (Freebuff, Claude Code, Cursor, Codex, etc.).",
+    ),
+    tools: Optional[str] = typer.Option(
+        None,
+        "--tools",
+        "-t",
+        help="Comma-separated AI tools to connect (e.g. 'freebuff', 'freebuff,claude-code', 'cursor').",
     ),
 ) -> None:
-    """Install Claude Code hook, Cursor hook, and AGENTS.md notice rules so AI tools know when blocked."""
+    """Connect your AI coding tool(s) (Freebuff, Claude Code, Cursor, AGENTS.md) so they know when blocked."""
     target_dir = (path or _resolve_project_root()).resolve()
     if not target_dir.is_dir():
         render_error(f"Target directory not found: {target_dir}")
         raise typer.Exit(code=EXIT_ERROR)
 
     try:
-        installed = connect_all_ai_tools(target_dir)
+        if tools:
+            selected = [tok.strip() for tok in tools.split(",") if tok.strip()]
+            installed = connect_selected_ai_tools(target_dir, selected)
+        else:
+            installed = connect_all_ai_tools(target_dir)
     except OSError as exc:
         render_error(f"Failed to install AI tool hooks: {exc}")
         raise typer.Exit(code=EXIT_ERROR)

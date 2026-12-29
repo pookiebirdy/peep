@@ -12,13 +12,15 @@
 </p>
 
 <p align="center">
-  100% local · Zero LLM calls · Works with Claude Code, Cursor, Codex, ChatGPT, Windsurf, Copilot &amp; more
+  100% local · Zero LLM calls · Works with Freebuff, Claude Code, Cursor, Codex, ChatGPT, Windsurf, Copilot &amp; more
 </p>
 
 ```bash
 pip install zerolemma
 peep
 ```
+
+> **10-second first-time setup:** The first time you run `peep` in a folder, it scans for your open AI (Freebuff, Claude Code, Cursor, Codex, etc.) and asks you to press **Enter** to wire its hooks &amp; rules (`knowledge.md`, `.claude/settings.local.json`, `.cursor/hooks.json`, `AGENTS.md`). Pick **Live Guard** and you're protected.
 
 ---
 
@@ -97,7 +99,7 @@ Protection that interrupts real engineering gets turned off. **`peep`** understa
 
 - **Renames &amp; refactors pass `CLEAN`:** AST structural fingerprinting recognizes renamed functions and cross-file moves automatically.
 - **250 languages locally:** Tree-sitter + multi-family structural engine covering Python, JS/TS, C/C++, C#, Go, Rust, Luau, Lua, Java, Kotlin, Swift, Zig, Ruby, PHP, GLSL, PowerShell, SQL, and 230+ more (`peep languages`).
-- **Auto-detects 38+ AI tools:** Run `peep connect` once to wire hooks + `.zerolemma/BLOCKED.md` feedback directly into Claude Code, Cursor, Codex, ChatGPT, Windsurf, Aider, OpenClaw, Hermes, and Copilot (`peep radar`).
+- **Auto-detects 40+ AI tools:** On first open (or via `peep connect`), wires hooks + `.zerolemma/BLOCKED.md` feedback straight into Freebuff, Codebuff, Claude Code, Cursor, Codex, ChatGPT, Windsurf, Aider, OpenClaw, Hermes, and Copilot (`peep radar`).
 
 ---
 

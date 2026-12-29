@@ -98,6 +98,36 @@ ProcessSnapshotFunc = Callable[[], tuple[set[str], list[str]]]
 
 AI_TOOL_SPECS: tuple[AIToolSpec, ...] = (
     AIToolSpec(
+        id="freebuff",
+        name="Freebuff",
+        kind="cli_agent",
+        process_names=("freebuff.exe", "freebuff"),
+        cmdline_patterns=(
+            r"(?:^|[\\/\s\"'])freebuff(?:\.exe|\.cmd|\.js)?(?:\s|$|\"|')",
+            r"\bfreebuff\b",
+        ),
+        cli_binaries=("freebuff",),
+        workspace_markers=("knowledge.md", ".freebuff", ".codebuff"),
+        home_markers=(".freebuff", ".codebuff", ".config/manicode"),
+        integration_mode="knowledge.md + AGENTS.md + .zerolemma/BLOCKED.md",
+        rule_file="knowledge.md",
+    ),
+    AIToolSpec(
+        id="codebuff",
+        name="Codebuff",
+        kind="cli_agent",
+        process_names=("codebuff.exe", "codebuff"),
+        cmdline_patterns=(
+            r"(?:^|[\\/\s\"'])codebuff(?:\.exe|\.cmd|\.js)?(?:\s|$|\"|')",
+            r"@codebuff/",
+        ),
+        cli_binaries=("codebuff",),
+        workspace_markers=("knowledge.md", ".codebuff"),
+        home_markers=(".codebuff", ".config/manicode"),
+        integration_mode="knowledge.md + AGENTS.md + .zerolemma/BLOCKED.md",
+        rule_file="knowledge.md",
+    ),
+    AIToolSpec(
         id="claude-code",
         name="Claude Code",
         kind="cli_agent",

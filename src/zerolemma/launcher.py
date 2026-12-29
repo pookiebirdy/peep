@@ -15,7 +15,12 @@ from rich.text import Text
 
 from zerolemma import __version__
 from zerolemma.ai_detect import RadarReport, detect_ai_tools, format_open_tools_summary
-from zerolemma.ai_feedback import connect_all_ai_tools
+from zerolemma.ai_feedback import (
+    connect_all_ai_tools,
+    connect_selected_ai_tools,
+    load_setup_state,
+    save_setup_state,
+)
 from zerolemma.config import ConfigError, load_config, write_default_config
 from zerolemma.engine import check_batch
 from zerolemma.git_utils import (
@@ -225,15 +230,149 @@ def _prompt_project_folder(
         return target
 
 
+def _format_connected_ai_summary(project_dir: Path) -> str:
+    state = load_setup_state(project_dir)
+    if not state or state.get("skipped"):
+        return ""
+    tools = state.get("tools", [])
+    if isinstance(tools, list) and tools:
+        return ", ".join(str(t) for t in tools[:5])
+    return ""
+
+
+def run_first_time_setup(
+    project_dir: Path,
+    *,
+    console: Console,
+    prompt_fn: PromptFunc,
+    radar_report: Optional[RadarReport] = None,
+) -> bool:
+    """Tiny 10-second first-run setup to confirm and connect the user's AI tool(s)."""
+    report = radar_report or RadarReport()
+    running_ids = [t.id for t in report.running_tools]
+    detected_ids = running_ids or [t.id for t in report.tools[:4]]
+    detected_labels = [
+        f"{t.name} [OPEN]" if t.running else t.name
+        for t in (report.running_tools or report.tools[:4])
+    ]
+
+    lines: list[Text] = []
+    if detected_labels:
+        lines.append(
+            Text.assemble(
+                ("  Detected: ", "bright_black"),
+                (", ".join(detected_labels), "bold green"),
+            )
+        )
+    else:
+        lines.append(
+            Text(
+                "  No AI editor detected open right now — pick the one(s) you use below.",
+                style="bright_black",
+            )
+        )
+
+    enter_hint = (
+        f"Auto-connect detected ({', '.join(t.name for t in (report.running_tools or report.tools[:4]))})"
+        if detected_ids
+        else "Auto-connect (Claude Code, Cursor, Freebuff + AGENTS.md)"
+    )
+    lines.extend(
+        [
+            Text(""),
+            Text("  Which AI are you coding with in this folder?", style="bold white"),
+            Text(""),
+            Text.assemble(("  [Enter] ", "bold green"), (enter_hint, "bold white")),
+            Text.assemble(("  [1] ", "bold white"), ("Freebuff / Codebuff", "white"), ("              knowledge.md + AGENTS.md", "bright_black")),
+            Text.assemble(("  [2] ", "bold white"), ("Claude Code", "white"), ("                      PreToolUse hook + CLAUDE.md", "bright_black")),
+            Text.assemble(("  [3] ", "bold white"), ("Cursor", "white"), ("                           afterFileEdit hook + .cursorrules", "bright_black")),
+            Text.assemble(("  [4] ", "bold white"), ("Codex / Antigravity / OpenClaw", "white"), ("   AGENTS.md + .zerolemma/BLOCKED.md", "bright_black")),
+            Text.assemble(("  [5] ", "bold white"), ("Windsurf / VS Code Copilot", "white"), ("       .windsurfrules + copilot-instructions.md", "bright_black")),
+            Text.assemble(("  [6] ", "bold white"), ("All of the above", "white")),
+            Text.assemble(("  [S] ", "bold white"), ("Skip for now", "bright_black"), ("                     Live Guard still watches locally", "bright_black")),
+        ]
+    )
+
+    console.print(
+        Panel(
+            Group(*lines),
+            title=Text("First-Time Setup  |  Connect Your AI", style="bold white"),
+            title_align="left",
+            box=_select_box(console),
+            border_style="bright_black",
+            padding=(0, 1),
+        )
+    )
+
+    try:
+        raw = prompt_fn("Pick AI(s) [Enter, 1-6, 1,2, or S]: ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        return False
+
+    if raw in ("s", "skip", "n", "no"):
+        save_setup_state(project_dir, tools=[], connected_files=[], skipped=True)
+        render_notice(
+            "SKIPPED",
+            "Live Guard still protects files locally. Connect anytime via [4] Setup.",
+            tag_style="bright_black",
+            console=console,
+        )
+        return False
+
+    option_map: dict[str, list[str]] = {
+        "1": ["freebuff"],
+        "2": ["claude-code"],
+        "3": ["cursor"],
+        "4": ["codex", "antigravity"],
+        "5": ["windsurf", "vscode-copilot"],
+        "6": ["freebuff", "claude-code", "cursor", "codex", "windsurf", "vscode-copilot"],
+    }
+
+    selected_ids: list[str] = []
+    if not raw or raw in ("a", "auto"):
+        selected_ids = list(detected_ids) if detected_ids else ["freebuff", "claude-code", "cursor"]
+    else:
+        tokens = [tok.strip() for tok in raw.replace(" ", ",").split(",") if tok.strip()]
+        for tok in tokens:
+            if tok in option_map:
+                selected_ids.extend(option_map[tok])
+            else:
+                selected_ids.append(tok)
+
+    if not selected_ids:
+        selected_ids = ["freebuff", "claude-code", "cursor"]
+
+    try:
+        installed = connect_selected_ai_tools(project_dir, selected_ids)
+    except OSError as exc:
+        render_error(f"Could not write AI config files: {exc}", console=console)
+        return False
+
+    for group_paths in installed.values():
+        for dest in group_paths:
+            render_notice("CONNECTED", str(dest), console=console)
+
+    connected_summary = _format_connected_ai_summary(project_dir) or "your AI"
+    render_notice(
+        "READY",
+        f"Connected to {connected_summary}. Blocked edits now write .zerolemma/BLOCKED.md so your AI fixes them automatically.",
+        console=console,
+    )
+    return True
+
+
 def _render_main_menu(
     console: Console,
     project_dir: Path,
     *,
     open_ai_summary: str = "",
+    connected_ai_summary: str = "",
 ) -> None:
     lines: list[Text] = [
         Text.assemble(("Folder: ", "bright_black"), (str(project_dir), "bold white")),
     ]
+    if connected_ai_summary:
+        lines.append(Text.assemble(("AI Connected: ", "bright_black"), (connected_ai_summary, "bold green")))
     if open_ai_summary:
         lines.append(Text.assemble(("AI Open: ", "bright_black"), (open_ai_summary, "green")))
     lines.extend(
@@ -242,7 +381,7 @@ def _render_main_menu(
             Text.assemble(("  [1] ", "bold white"), ("Live Guard (Watch & Auto-Revert)", "white"), ("  - reverts sabotage + tells AI", "bright_black")),
             Text.assemble(("  [2] ", "bold white"), ("Live Monitor (Watch & Alert Only)", "white"), (" - warns without touching files", "bright_black")),
             Text.assemble(("  [3] ", "bold white"), ("Scan Project Now", "white"), ("                  - one-shot check vs Git HEAD", "bright_black")),
-            Text.assemble(("  [4] ", "bold white"), ("Setup & Connect AI Tools", "white"), ("          - AI radar & 1-click hooks", "bright_black")),
+            Text.assemble(("  [4] ", "bold white"), ("Setup & Connect AI Tools", "white"), ("          - AI setup wizard, radar & hooks", "bright_black")),
             Text.assemble(("  [F] ", "bold white"), ("Change Folder", "white"), ("                     - pick or paste another folder", "bright_black")),
             Text.assemble(("  [5] ", "bold white"), ("Exit", "white")),
         ]
@@ -346,13 +485,14 @@ def _run_setup_submenu(
 ) -> None:
     while True:
         lines: list[Text] = [
+            Text.assemble(("  [W] ", "bold green"), ("AI Setup Wizard (Pick Your AI)", "bold white"), ("  Freebuff, Claude, Cursor, Codex...", "bright_black")),
             Text.assemble(("  [A] ", "bold green"), ("Auto-Connect AI Tools (1-click)", "bold white"), ("  wires open & detected AI tools", "bright_black")),
-            Text.assemble(("  [R] ", "bold white"), ("AI Radar (Detect Open Programs)", "white"), ("  Claude, ChatGPT, Codex, OpenClaw, Hermes...", "bright_black")),
-            Text.assemble(("  [1] ", "bold white"), ("Generate zerolemma.toml", "white"), ("         (zl init)", "bright_black")),
-            Text.assemble(("  [2] ", "bold white"), ("Install Git pre-commit hook", "white"), ("     (zl install-hook)", "bright_black")),
+            Text.assemble(("  [R] ", "bold white"), ("AI Radar (Detect Open Programs)", "white"), ("  Freebuff, Claude, ChatGPT, Codex, OpenClaw...", "bright_black")),
+            Text.assemble(("  [1] ", "bold white"), ("Generate zerolemma.toml", "white"), ("         (peep init)", "bright_black")),
+            Text.assemble(("  [2] ", "bold white"), ("Install Git pre-commit hook", "white"), ("     (peep install-hook)", "bright_black")),
             Text.assemble(("  [3] ", "bold white"), ("Show Claude Code hook config", "white"), ("    (.claude/settings.local.json)", "bright_black")),
             Text.assemble(("  [4] ", "bold white"), ("Show Cursor hook config", "white"), ("         (.cursor/hooks.json)", "bright_black")),
-            Text.assemble(("  [5] ", "bold white"), ("Show MCP server config", "white"), ("          (zl mcp)", "bright_black")),
+            Text.assemble(("  [5] ", "bold white"), ("Show MCP server config", "white"), ("          (peep mcp)", "bright_black")),
             Text.assemble(("  [6] ", "bold white"), ("Back to main menu", "white")),
         ]
         console.print(
@@ -366,11 +506,18 @@ def _run_setup_submenu(
             )
         )
         try:
-            choice = prompt_fn("Choose [A, R, 1-6]: ").strip().lower()
+            choice = prompt_fn("Choose [W, A, R, 1-6]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             return
 
-        if choice == "r":
+        if choice == "w":
+            run_first_time_setup(
+                project_dir,
+                console=console,
+                prompt_fn=prompt_fn,
+                radar_report=radar_fn(project_dir),
+            )
+        elif choice == "r":
             render_radar_report(radar_fn(project_dir), console=console)
         elif choice == "a":
             try:
@@ -447,6 +594,7 @@ def run_launcher(
     radar_fn: Optional[RadarFunc] = None,
     no_mascot: bool = False,
     initial_dir: Optional[Path] = None,
+    first_run_setup: Optional[bool] = None,
 ) -> int:
     """Run the uncluttered interactive ZeroLemma Gate menu and return exit code."""
     live_tty_clear = console is None and prompt_fn is None and is_interactive_tty()
@@ -464,13 +612,33 @@ def run_launcher(
     if project_dir is None:
         return 0
 
-    open_ai_summary = format_open_tools_summary(scanner(project_dir)) if (live_tty_clear or radar_fn is not None) else ""
+    radar_report = scanner(project_dir) if (live_tty_clear or radar_fn is not None) else RadarReport()
+    open_ai_summary = format_open_tools_summary(radar_report) if (live_tty_clear or radar_fn is not None) else ""
+
+    should_offer_setup = (
+        first_run_setup
+        if first_run_setup is not None
+        else (live_tty_clear and not bool(load_setup_state(project_dir).get("completed")))
+    )
+    if should_offer_setup:
+        run_first_time_setup(
+            project_dir,
+            console=out,
+            prompt_fn=ask,
+            radar_report=radar_report,
+        )
 
     while True:
+        connected_ai_summary = _format_connected_ai_summary(project_dir)
         if live_tty_clear:
             out.clear()
             render_launcher_header(out, show_mascot=show_mascot)
-        _render_main_menu(out, project_dir, open_ai_summary=open_ai_summary)
+        _render_main_menu(
+            out,
+            project_dir,
+            open_ai_summary=open_ai_summary,
+            connected_ai_summary=connected_ai_summary,
+        )
         try:
             choice = ask("Choose [1-5, F]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
@@ -509,7 +677,15 @@ def run_launcher(
             if picked is not None:
                 project_dir = picked
                 if live_tty_clear or radar_fn is not None:
-                    open_ai_summary = format_open_tools_summary(scanner(project_dir))
+                    radar_report = scanner(project_dir)
+                    open_ai_summary = format_open_tools_summary(radar_report)
+                if live_tty_clear and not bool(load_setup_state(project_dir).get("completed")):
+                    run_first_time_setup(
+                        project_dir,
+                        console=out,
+                        prompt_fn=ask,
+                        radar_report=radar_report,
+                    )
         elif choice in ("5", "q", "exit"):
             return 0
         else:
