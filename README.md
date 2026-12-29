@@ -7,11 +7,12 @@
 <h1 align="center">Stop AI from quietly breaking your working code.</h1>
 
 <p align="center">
-  <em>"Increases are of sluggish growth, but the way to ruin is rapid."</em><br />
-  <sub>— Seneca, Letters from a Stoic</sub>
+  <em>Creation is slow. Erasure is silent.</em>
 </p>
 
 You ask an AI to fix one bug. It says "Done!" and casually replaces half the file with `// ... existing code ...`, deletes a helper two other files still call, or wraps the crash in an empty `except: pass`.
+
+> *"Nothing moves faster than an AI saying 'Done!' right after replacing 80 lines with `// ... existing code ...`."* — **ZeroLemma**
 
 **peep** sits in your terminal and checks every file save locally with Tree-sitter (~1ms, no LLM, no cloud). If an AI takes a destructive shortcut, peep restores your clean copy safely and hands the AI the exact line and symbol to put back.
 
@@ -26,8 +27,7 @@ First run takes about 10 seconds: peep checks which AI you have open (**Freebuff
 
 ## Won't ruin your code
 
-> *"The first principle is that you must not fool yourself, and you are the easiest person to fool."*
-> — **Richard Feynman**
+> *A promise asks for faith. A test earns it.*
 
 <p align="center">
   <img src="docs/assets/proof.svg" alt="peep holding up test results: 232/232 passing, 0 false positives" width="760" />
@@ -46,8 +46,7 @@ A code guard that breaks legitimate edits is worse than no guard at all. Every r
 
 ## Sit back while you build
 
-> *"Good design is unobtrusive. Products fulfilling a purpose are like tools."*
-> — **Dieter Rams**
+> *Peace of mind is not the absence of motion. It is knowing the floor will hold.*
 
 <p align="center">
   <img src="docs/assets/relax-coffee.svg" alt="peep sitting back in a chair drinking coffee" width="760" />
@@ -59,8 +58,7 @@ Starts in ~125ms cold (68ms warm). Clean saves stay completely quiet so your ter
 
 ## Catches what slips past you
 
-> *"A guard that only complains is noise. A guard that names the flaw teaches the tool to fix itself."*
-> — **ZeroLemma**
+> *A guard that only complains is noise. A guard that names the flaw teaches the tool to fix itself.*
 
 <p align="center">
   <img src="docs/assets/blocked.svg" alt="peep slamming the red gate on silent sabotage" width="760" />
@@ -107,8 +105,7 @@ What peep flags by default:
 
 ## Normal work stays out of your way
 
-> *"Nothing moves faster than an AI saying 'Done!' right after replacing 80 lines with `// ... existing code ...`."*
-> — **ZeroLemma**
+> *The finest guardrail is invisible to honest work.*
 
 <p align="center">
   <img src="docs/assets/typing.svg" alt="peep typing happily at his desk" width="760" />
@@ -123,8 +120,7 @@ Structural AST fingerprinting tells the difference between renaming or moving a 
 
 ## You stay in charge
 
-> *"You have power over your mind, not outside events."*
-> — **Marcus Aurelius**
+> *Discipline serves the builder, never the reverse.*
 
 <p align="center">
   <img src="docs/assets/pause.svg" alt="peep napping when paused with P" width="760" />
@@ -167,5 +163,5 @@ peep mcp                   # Local stdio MCP server
 ---
 
 <p align="center">
-  MIT License · ZeroLemma · <code>\(••)/</code>
+  <em>Trust what you verify.</em> · MIT License · ZeroLemma · <code>\(••)/</code>
 </p>
