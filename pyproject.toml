@@ -1,7 +1,7 @@
 # pyproject.toml — Python 3.11+, peep (ZeroLemma). Package metadata, dependencies, and peep/zl CLI entrypoints.
 
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,7 +10,8 @@ version = "0.3.0"
 description = "peep — deterministic local guard that stops AI coding tools from quietly breaking your code (by ZeroLemma)."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "ZeroLemma" }]
 keywords = [
     "ast",
@@ -26,7 +27,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",

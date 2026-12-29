@@ -16,7 +16,7 @@
 </p>
 
 ```bash
-pip install -e .
+pip install zerolemma
 peep
 ```
 
