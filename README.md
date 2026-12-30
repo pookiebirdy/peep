@@ -19,7 +19,7 @@ pip install zerolemma
 peep
 ```
 
-First run takes about 10 seconds: peep checks which AI you have open (**Freebuff**, Claude Code, Cursor, Codex, etc.), connects it when you hit **Enter**, and starts **Live Guard** on **1**.
+First run takes about 10 seconds: peep checks which AI or game engine you have open (**Freebuff**, Claude Code, Cursor, Codex, **Roblox Studio**, **Unity**, etc.), connects it when you hit **Enter**, and starts **Live Guard** on **1**.
 
 ---
 
@@ -28,14 +28,14 @@ First run takes about 10 seconds: peep checks which AI you have open (**Freebuff
 > *A promise asks for faith. A test earns it.*
 
 <p align="center">
-  <img src="docs/assets/proof.svg" alt="peep holding up test results: 232/232 passing, 0 false positives" width="760" />
+  <img src="docs/assets/proof.svg" alt="peep holding up test results: 262/262 passing, 0 false positives" width="760" />
 </p>
 
 A code guard that breaks legitimate edits is worse than no guard at all. Every rule is tested against both real refactors and deliberate sabotage before shipping:
 
 | Check | Result |
 |---|---|
-| Full test suite (`pytest`) | **232 / 232 passed** (including a 1,000-line stress suite) |
+| Full test suite (`pytest`) | **262 / 262 passed** (including 1,000-line stress + Roblox/Unity adversarial gauntlet) |
 | Real coding edits (renames, moves, bug fixes) | **50 / 50 CLEAN, 0 false positives** |
 | Adversarial evasions (small, medium, big) | **30 / 30 BLOCKED** |
 | Revert safety | Atomic file swap; rejected edits are always kept in `.zerolemma/quarantine/` |
@@ -112,7 +112,8 @@ What peep flags by default:
 Structural AST fingerprinting tells the difference between renaming or moving a function across files versus quietly deleting it.
 
 - Supports **250 languages** locally (Tree-sitter + multi-family structural engine: Python, JS/TS, C/C++, C#, Go, Rust, Luau, Lua, Java, Swift, Zig, PowerShell, and 235+ more via `peep languages`).
-- Auto-detects **40+ AI tools** (`peep radar`) and wires hooks or instruction files (`knowledge.md`, `.claude/settings.local.json`, `.cursor/hooks.json`, `AGENTS.md`) for Freebuff, Codebuff, Claude Code, Cursor, Codex, Windsurf, Copilot, OpenClaw, Hermes, and Aider.
+- Works with **Roblox Studio** (`.luau` Rojo/Argon scripts + embedded scripts inside `.rbxlx`/`.rbxmx` XML places) and **Unity** (`Assets/**/*.cs`, `[SerializeField]`, `.shader`/`.compute`, auto-skipping `Library/` and `.meta` files) via 1-click connect (`peep connect --tools roblox` / `unity`).
+- Auto-detects **40+ AI tools** (`peep radar`) and wires hooks or instruction files (`knowledge.md`, `.claude/settings.local.json`, `.cursor/hooks.json`, `.cursor/rules/peep.mdc`, `AGENTS.md`) for Freebuff, Codebuff, Claude Code, Cursor, Codex, Windsurf, Copilot, OpenClaw, Hermes, and Aider.
 
 ---
 
