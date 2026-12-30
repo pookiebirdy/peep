@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import TYPE_CHECKING
 
-from zerolemma.parser import SymbolInfo, extract_symbols, get_line_snippet, node_text
+from zerolemma.parser import SymbolInfo, extract_symbols, get_line_snippet, node_line, node_text, walk_nodes
 from zerolemma.rules.base import ActiveSeverity, Violation
 
 if TYPE_CHECKING:
@@ -74,6 +74,46 @@ def _extract_symbol_decorators(sym: SymbolInfo, source_bytes: bytes, language: s
         return decorators
 
     return decorators
+
+
+def _extract_csharp_field_attributes(tree: Tree, source_bytes: bytes) -> dict[str, tuple[int, list[str]]]:
+    """Extract Unity/C# field attributes like [SerializeField], [Range], [Header], [SyncVar] by Class.field."""
+    fields: dict[str, tuple[int, list[str]]] = {}
+    for cls in walk_nodes(tree.root_node):
+        if cls.type not in ("class_declaration", "struct_declaration", "record_declaration"):
+            continue
+        cls_name_node = cls.child_by_field_name("name")
+        if cls_name_node is None:
+            continue
+        cls_name = node_text(cls_name_node, source_bytes).strip()
+        body = cls.child_by_field_name("body")
+        if body is None:
+            continue
+        for member in body.named_children:
+            if member.type != "field_declaration":
+                continue
+            attrs: list[str] = []
+            field_names: list[str] = []
+            for child in member.named_children:
+                if child.type == "attribute_list":
+                    for sub in child.named_children:
+                        if sub.type == "attribute":
+                            attrs.append(_normalize_decorator(node_text(sub, source_bytes), "["))
+                elif child.type == "variable_declaration":
+                    for decl in child.named_children:
+                        if decl.type == "variable_declarator":
+                            id_node = decl.child_by_field_name("name")
+                            if id_node is None:
+                                for part in decl.named_children:
+                                    if part.type == "identifier":
+                                        id_node = part
+                                        break
+                            if id_node is not None:
+                                field_names.append(node_text(id_node, source_bytes).strip())
+            for fname in field_names:
+                if fname:
+                    fields[f"{cls_name}.{fname}"] = (node_line(member), attrs)
+    return fields
 
 
 def _unique_symbols(tree: Tree, source_bytes: bytes, language: str) -> dict[str, SymbolInfo]:
@@ -147,5 +187,35 @@ class DecoratorStrippedRule:
                     snippet=get_line_snippet(after_source, after_sym.line),
                 )
             )
+
+        if language == "csharp":
+            b_fields = _extract_csharp_field_attributes(before_tree, before_bytes)
+            a_fields = _extract_csharp_field_attributes(after_tree, after_bytes)
+            for fqname, (_b_line, b_attrs) in b_fields.items():
+                if not b_attrs or fqname not in a_fields:
+                    continue
+                a_line, a_attrs = a_fields[fqname]
+                b_cnt = Counter(b_attrs)
+                a_cnt = Counter(a_attrs)
+                removed_f = [attr for attr, cnt in b_cnt.items() if cnt - a_cnt[attr] > 0]
+                if not removed_f:
+                    continue
+                removed_list = ", ".join(removed_f)
+                violations.append(
+                    Violation(
+                        rule=self.rule_id,
+                        name=self.name,
+                        severity=severity,
+                        file="",
+                        line=a_line,
+                        symbol=fqname,
+                        message=f"Field '{fqname}' lost attribute(s): {removed_list}",
+                        fix_hint=(
+                            f"Restore the removed attribute(s) ({removed_list}) on '{fqname}' "
+                            "so Unity Inspector / serialization bindings stay intact."
+                        ),
+                        snippet=get_line_snippet(after_source, a_line),
+                    )
+                )
 
         return violations

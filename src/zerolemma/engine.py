@@ -31,6 +31,7 @@ from zerolemma.parser import (
     parse_source,
 )
 from zerolemma.universal_engine import check_universal_batch
+from zerolemma.game_engines import check_roblox_xml_change, is_roblox_xml_file
 from zerolemma.rules import get_default_rules, is_test_file
 from zerolemma.rules.base import (
     ActiveSeverity,
@@ -404,7 +405,7 @@ def check_source(
     before_source: str,
     after_source: str,
     *,
-    language: str,
+    language: str | None = None,
     file_path: str = "<memory>",
     config: Config | None = None,
     rules: Sequence[Rule] | None = None,
@@ -413,7 +414,16 @@ def check_source(
     """Compare before and after source strings through the multi-stage AST & graph firewall."""
     t0 = time.perf_counter()
     cfg = config or Config()
-    resolved_lang = resolve_language_name(language) or language
+    raw_lang = language or detect_language(file_path)
+    if raw_lang is None:
+        suffix = Path(file_path).suffix or "<no extension>"
+        return CheckResult(
+            file=file_path,
+            language=None,
+            skipped=True,
+            skip_reason=f"Unsupported file type: {suffix}",
+        )
+    resolved_lang = resolve_language_name(raw_lang) or raw_lang
 
     if rules is None and before_source == after_source:
         return CheckResult(
@@ -421,6 +431,13 @@ def check_source(
             language=resolved_lang,
             violations=[],
             elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+        )
+
+    if is_roblox_xml_file(file_path):
+        return check_roblox_xml_change(
+            FileChange(file_path, before_source, after_source, resolved_lang),
+            config=cfg,
+            graph=graph,
         )
 
     if not is_native_ts_language(resolved_lang):
@@ -499,6 +516,17 @@ def check_batch(
                         violations=[],
                         elapsed_ms=(time.perf_counter() - t0) * 1000.0,
                     ),
+                    t0,
+                )
+            )
+            continue
+
+        if is_roblox_xml_file(change.file_path):
+            parsed_entries.append(
+                (
+                    idx,
+                    None,
+                    check_roblox_xml_change(change, config=cfg, graph=graph),
                     t0,
                 )
             )

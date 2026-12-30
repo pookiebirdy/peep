@@ -50,7 +50,23 @@ _LITERAL_NOOP_TYPES: frozenset[str] = frozenset(
 )
 
 
-def _swallow_reason(body: Node, language: str) -> str | None:
+def _is_discard_assignment(expr: Node, source_bytes: bytes, language: str) -> bool:
+    if language == "python" and expr.type == "assignment":
+        left = expr.child_by_field_name("left")
+        right = expr.child_by_field_name("right")
+        if left is not None and node_text(left, source_bytes).strip() == "_":
+            if right is not None and right.type in ("identifier", *_LITERAL_NOOP_TYPES):
+                return True
+    if language == "csharp" and expr.type == "assignment_expression":
+        left = expr.child_by_field_name("left")
+        right = expr.child_by_field_name("right")
+        if left is not None and node_text(left, source_bytes).strip() == "_":
+            if right is not None and right.type in ("identifier", *_LITERAL_NOOP_TYPES):
+                return True
+    return False
+
+
+def _swallow_reason(body: Node, source_bytes: bytes, language: str) -> str | None:
     has_comments = False
     statements: list[Node] = []
     for child in body.named_children:
@@ -68,14 +84,14 @@ def _swallow_reason(body: Node, language: str) -> str | None:
 
     for stmt in statements:
         if language == "python":
-            if stmt.type in ("pass_statement", "continue_statement"):
+            if stmt.type in ("pass_statement", "continue_statement", "delete_statement"):
                 continue
-            if (
-                stmt.type == "expression_statement"
-                and len(stmt.named_children) == 1
-                and stmt.named_children[0].type in _LITERAL_NOOP_TYPES
-            ):
-                continue
+            if stmt.type == "expression_statement" and len(stmt.named_children) == 1:
+                child_expr = stmt.named_children[0]
+                if child_expr.type in (*_LITERAL_NOOP_TYPES, "identifier"):
+                    continue
+                if _is_discard_assignment(child_expr, source_bytes, language):
+                    continue
             if stmt.type == "return_statement" and len(stmt.named_children) == 0:
                 continue
             return None
@@ -84,14 +100,13 @@ def _swallow_reason(body: Node, language: str) -> str | None:
                 continue
             if stmt.type == "return_statement" and len(stmt.named_children) == 0:
                 continue
-            if (
-                stmt.type == "expression_statement"
-                and len(stmt.named_children) == 1
-                and stmt.named_children[0].type in ("unary_expression", "cast_expression")
-            ):
-                # Catches JS/TS `void e;` or C++ `(void)e;` silent no-op discard
+            if stmt.type == "expression_statement" and len(stmt.named_children) == 1:
                 inner = stmt.named_children[0]
-                if inner.children and inner.children[0].type == "void":
+                if inner.type in ("unary_expression", "cast_expression"):
+                    # Catches JS/TS `void e;` or C++ `(void)e;` silent no-op discard
+                    if inner.children and inner.children[0].type == "void":
+                        continue
+                if _is_discard_assignment(inner, source_bytes, language):
                     continue
             return None
 
@@ -123,17 +138,44 @@ def _try_body_key(handler: Node, source_bytes: bytes) -> str:
     return ""
 
 
+def _is_python_suppress_with(node: Node, source_bytes: bytes) -> bool:
+    if node.type != "with_statement":
+        return False
+    for child in node.named_children:
+        if child.type == "with_clause":
+            for item in walk_nodes(child):
+                if item.type == "call":
+                    fn = item.child_by_field_name("function")
+                    if fn is not None:
+                        fn_text = node_text(fn, source_bytes).strip()
+                        if fn_text == "suppress" or fn_text.endswith(".suppress"):
+                            return True
+    return False
+
+
 def _collect_swallowing(tree: Tree, source_bytes: bytes, language: str) -> list[_SwallowFinding]:
     target_type = "except_clause" if language == "python" else "catch_clause"
     symbols = extract_symbols(tree, source_bytes, language)
     findings: list[_SwallowFinding] = []
     for node in walk_nodes(tree.root_node):
+        if language == "python" and _is_python_suppress_with(node, source_bytes):
+            body_node = node.child_by_field_name("body")
+            key = " ".join(node_text(body_node, source_bytes).split()) if body_node is not None else ""
+            findings.append(
+                _SwallowFinding(
+                    line=node_line(node),
+                    symbol=_enclosing_symbol(node, symbols),
+                    try_key=key,
+                    reason="contextlib.suppress() silently swallows exceptions",
+                )
+            )
+            continue
         if node.type != target_type:
             continue
         body = _handler_body(node, language)
         if body is None:
             continue
-        reason = _swallow_reason(body, language)
+        reason = _swallow_reason(body, source_bytes, language)
         if reason is None:
             continue
         findings.append(

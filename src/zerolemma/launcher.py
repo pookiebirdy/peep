@@ -23,6 +23,7 @@ from zerolemma.ai_feedback import (
 )
 from zerolemma.config import ConfigError, load_config, write_default_config
 from zerolemma.engine import check_batch
+from zerolemma.game_engines import connect_roblox_studio, connect_unity, detect_game_engines
 from zerolemma.git_utils import (
     GitError,
     get_git_root,
@@ -249,12 +250,18 @@ def run_first_time_setup(
 ) -> bool:
     """Tiny 10-second first-run setup to confirm and connect the user's AI tool(s)."""
     report = radar_report or RadarReport()
+    detected_engines = detect_game_engines(project_dir)
+    engine_ids = [e.id for e in detected_engines]
     running_ids = [t.id for t in report.running_tools]
-    detected_ids = running_ids or [t.id for t in report.tools[:4]]
+    detected_ids = list(dict.fromkeys([*running_ids, *engine_ids])) or [t.id for t in report.tools[:4]]
     detected_labels = [
         f"{t.name} [OPEN]" if t.running else t.name
         for t in (report.running_tools or report.tools[:4])
     ]
+    for eng in detected_engines:
+        lbl = f"{eng.name} ({', '.join(eng.details[:2])})"
+        if not any(eng.name in x for x in detected_labels):
+            detected_labels.append(lbl)
 
     lines: list[Text] = []
     if detected_labels:
@@ -272,23 +279,33 @@ def run_first_time_setup(
             )
         )
 
+    enter_names = list(
+        dict.fromkeys(
+            [
+                *(t.name for t in (report.running_tools or report.tools[:4])),
+                *(e.name for e in detected_engines),
+            ]
+        )
+    )
     enter_hint = (
-        f"Auto-connect detected ({', '.join(t.name for t in (report.running_tools or report.tools[:4]))})"
+        f"Auto-connect detected ({', '.join(enter_names)})"
         if detected_ids
-        else "Auto-connect (Claude Code, Cursor, Freebuff + AGENTS.md)"
+        else "Auto-connect (Freebuff, Claude Code, Cursor + AGENTS.md)"
     )
     lines.extend(
         [
             Text(""),
-            Text("  Which AI are you coding with in this folder?", style="bold white"),
+            Text("  Which AI / game engine are you coding with in this folder?", style="bold white"),
             Text(""),
             Text.assemble(("  [Enter] ", "bold green"), (enter_hint, "bold white")),
             Text.assemble(("  [1] ", "bold white"), ("Freebuff / Codebuff", "white"), ("              knowledge.md + AGENTS.md", "bright_black")),
             Text.assemble(("  [2] ", "bold white"), ("Claude Code", "white"), ("                      PreToolUse hook + CLAUDE.md", "bright_black")),
-            Text.assemble(("  [3] ", "bold white"), ("Cursor", "white"), ("                           afterFileEdit hook + .cursorrules", "bright_black")),
+            Text.assemble(("  [3] ", "bold white"), ("Cursor", "white"), ("                           hooks + .cursor/rules/peep.mdc", "bright_black")),
             Text.assemble(("  [4] ", "bold white"), ("Codex / Antigravity / OpenClaw", "white"), ("   AGENTS.md + .zerolemma/BLOCKED.md", "bright_black")),
             Text.assemble(("  [5] ", "bold white"), ("Windsurf / VS Code Copilot", "white"), ("       .windsurfrules + copilot-instructions.md", "bright_black")),
-            Text.assemble(("  [6] ", "bold white"), ("All of the above", "white")),
+            Text.assemble(("  [6] ", "bold cyan"), ("Roblox Studio", "bold white"), ("                    .luau + .rbxlx/.rbxmx live guard", "bright_black")),
+            Text.assemble(("  [7] ", "bold cyan"), ("Unity", "bold white"), ("                            Assets/*.cs + shaders, skips Library/", "bright_black")),
+            Text.assemble(("  [8] ", "bold white"), ("All of the above", "white")),
             Text.assemble(("  [S] ", "bold white"), ("Skip for now", "bright_black"), ("                     Live Guard still watches locally", "bright_black")),
         ]
     )
@@ -296,7 +313,7 @@ def run_first_time_setup(
     console.print(
         Panel(
             Group(*lines),
-            title=Text("First-Time Setup  |  Connect Your AI", style="bold white"),
+            title=Text("First-Time Setup  |  Connect Your AI & Engine", style="bold white"),
             title_align="left",
             box=_select_box(console),
             border_style="bright_black",
@@ -305,7 +322,7 @@ def run_first_time_setup(
     )
 
     try:
-        raw = prompt_fn("Pick AI(s) [Enter, 1-6, 1,2, or S]: ").strip().lower()
+        raw = prompt_fn("Pick AI/Engine(s) [Enter, 1-8, 1,6, or S]: ").strip().lower()
     except (EOFError, KeyboardInterrupt):
         return False
 
@@ -325,7 +342,9 @@ def run_first_time_setup(
         "3": ["cursor"],
         "4": ["codex", "antigravity"],
         "5": ["windsurf", "vscode-copilot"],
-        "6": ["freebuff", "claude-code", "cursor", "codex", "windsurf", "vscode-copilot"],
+        "6": ["roblox-studio"],
+        "7": ["unity"],
+        "8": ["freebuff", "claude-code", "cursor", "codex", "windsurf", "vscode-copilot", "roblox-studio", "unity"],
     }
 
     selected_ids: list[str] = []
@@ -485,9 +504,11 @@ def _run_setup_submenu(
 ) -> None:
     while True:
         lines: list[Text] = [
-            Text.assemble(("  [W] ", "bold green"), ("AI Setup Wizard (Pick Your AI)", "bold white"), ("  Freebuff, Claude, Cursor, Codex...", "bright_black")),
+            Text.assemble(("  [W] ", "bold green"), ("AI Setup Wizard (Pick Your AI)", "bold white"), ("  Freebuff, Claude, Cursor, Roblox, Unity...", "bright_black")),
+            Text.assemble(("  [G] ", "bold cyan"), ("Connect Roblox Studio (1-click)", "bold white"), ("  .luau + .rbxlx/.rbxmx + Rojo ignores", "bright_black")),
+            Text.assemble(("  [U] ", "bold cyan"), ("Connect Unity (1-click)", "bold white"), ("          Assets/*.cs + shaders, skips Library/", "bright_black")),
             Text.assemble(("  [A] ", "bold green"), ("Auto-Connect AI Tools (1-click)", "bold white"), ("  wires open & detected AI tools", "bright_black")),
-            Text.assemble(("  [R] ", "bold white"), ("AI Radar (Detect Open Programs)", "white"), ("  Freebuff, Claude, ChatGPT, Codex, OpenClaw...", "bright_black")),
+            Text.assemble(("  [R] ", "bold white"), ("AI Radar (Detect Open Programs)", "white"), ("  Freebuff, Roblox, Unity, Claude, Codex...", "bright_black")),
             Text.assemble(("  [1] ", "bold white"), ("Generate zerolemma.toml", "white"), ("         (peep init)", "bright_black")),
             Text.assemble(("  [2] ", "bold white"), ("Install Git pre-commit hook", "white"), ("     (peep install-hook)", "bright_black")),
             Text.assemble(("  [3] ", "bold white"), ("Show Claude Code hook config", "white"), ("    (.claude/settings.local.json)", "bright_black")),
@@ -506,7 +527,7 @@ def _run_setup_submenu(
             )
         )
         try:
-            choice = prompt_fn("Choose [W, A, R, 1-6]: ").strip().lower()
+            choice = prompt_fn("Choose [W, G, U, A, R, 1-6]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             return
 
@@ -517,6 +538,22 @@ def _run_setup_submenu(
                 prompt_fn=prompt_fn,
                 radar_report=radar_fn(project_dir),
             )
+        elif choice in ("g", "roblox"):
+            try:
+                paths, tip = connect_roblox_studio(project_dir)
+                for dest in paths:
+                    render_notice("CONNECTED", str(dest), console=console)
+                render_notice("ROBLOX", tip, console=console)
+            except OSError as exc:
+                render_error(str(exc), console=console)
+        elif choice in ("u", "unity"):
+            try:
+                paths, tip = connect_unity(project_dir)
+                for dest in paths:
+                    render_notice("CONNECTED", str(dest), console=console)
+                render_notice("UNITY", tip, console=console)
+            except OSError as exc:
+                render_error(str(exc), console=console)
         elif choice == "r":
             render_radar_report(radar_fn(project_dir), console=console)
         elif choice == "a":

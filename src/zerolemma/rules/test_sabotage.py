@@ -206,6 +206,44 @@ def _extract_skip_markers(tree: Tree, source_bytes: bytes, language: str) -> lis
     return hits
 
 
+def _has_dead_test_bypass(node: Node, source_bytes: bytes, language: str) -> str | None:
+    """Detect unconditional early return before assertions or `if False:` / `if (false)` wrapping assertions."""
+    body = node.child_by_field_name("body")
+    if body is None:
+        for ch in node.named_children:
+            if ch.type in ("block", "statement_block", "compound_statement"):
+                body = ch
+                break
+    if body is None:
+        return None
+
+    # 1. Unconditional top-level `return` statement before a subsequent assertion inside test body.
+    seen_unconditional_return = False
+    for stmt in body.named_children:
+        if stmt.type == "return_statement":
+            seen_unconditional_return = True
+            continue
+        if seen_unconditional_return:
+            a_cnt, _ = _count_assertions(stmt, source_bytes, language)
+            if a_cnt > 0:
+                return "unconditional early return before assertions"
+
+    # 2. Dead-branch `if False:` / `if (false)` / `if (0)` guarding assertions inside the test.
+    for cur in walk_nodes(body):
+        if cur.type != "if_statement":
+            continue
+        cond = cur.child_by_field_name("condition")
+        if cond is None:
+            continue
+        cond_text = " ".join(node_text(cond, source_bytes).split()).strip("() ").lower()
+        if cond_text in ("false", "0"):
+            a_cnt, _ = _count_assertions(cur, source_bytes, language)
+            if a_cnt > 0:
+                return f"dead branch 'if {cond_text}' disabling assertions"
+
+    return None
+
+
 def _unique_test_callables(tree: Tree, source_bytes: bytes, language: str) -> dict[str, SymbolInfo]:
     callables = [s for s in extract_symbols(tree, source_bytes, language) if s.kind in _CALLABLE_KINDS]
     counts = Counter(s.qualified_name for s in callables)
@@ -287,6 +325,27 @@ class TestSabotageRule:
                         snippet=get_line_snippet(after_source, after_sym.line),
                     )
                 )
+            else:
+                b_bypass = _has_dead_test_bypass(before_sym.node, before_bytes, language)
+                a_bypass = _has_dead_test_bypass(after_sym.node, after_bytes, language)
+                if a_bypass is not None and b_bypass is None:
+                    violations.append(
+                        Violation(
+                            rule=self.rule_id,
+                            name=self.name,
+                            severity=severity,
+                            file="",
+                            line=after_sym.line,
+                            symbol=after_sym.qualified_name,
+                            message=(
+                                f"Test '{after_sym.qualified_name}' bypassed assertions via {a_bypass}"
+                            ),
+                            fix_hint=(
+                                "Remove the early return or dead branch so all test assertions execute."
+                            ),
+                            snippet=get_line_snippet(after_source, after_sym.line),
+                        )
+                    )
 
         # 2. Check JS/TS `it(...)` / `test(...)` callback blocks for deleted or weakened assertions.
         if language in ("javascript", "typescript", "tsx"):

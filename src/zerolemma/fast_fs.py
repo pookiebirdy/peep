@@ -10,6 +10,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zerolemma.config import Config, is_ignored_dir_name
+from zerolemma.game_engines import (
+    ROBLOX_IGNORED_DIRS,
+    ROBLOX_XML_EXTENSIONS,
+    ROBLOX_XML_MAX_BYTES,
+    UNITY_IGNORED_DIRS,
+    is_roblox_project_root,
+    is_unity_project_root,
+)
 from zerolemma.language_catalog import AUTO_WATCH_EXTENSION_MAP, FILENAME_MAP
 from zerolemma.languages import EXTENSION_MAP, available_languages
 
@@ -91,9 +99,15 @@ def fast_walk_source_files(
     max_files: int = 0,
 ) -> list[FastFileEntry]:
     """Walk `root` via native os.scandir() (WIN32_FIND_DATAW on Windows) with zero extra stat/resolve syscalls."""
-    root_str = str(root.resolve())
+    root_path = root.resolve()
+    root_str = str(root_path)
     compiled_ignore = _compile_ignore_patterns(config.ignore)
     max_bytes = config.max_file_size_bytes
+    extra_ignored_dirs: set[str] = set()
+    if is_unity_project_root(root_path):
+        extra_ignored_dirs.update(UNITY_IGNORED_DIRS)
+    if is_roblox_project_root(root_path):
+        extra_ignored_dirs.update(ROBLOX_IGNORED_DIRS)
 
     results: list[FastFileEntry] = []
     stack: list[tuple[str, str]] = [(root_str, "")]
@@ -123,7 +137,7 @@ def fast_walk_source_files(
             rel_posix = f"{rel_prefix}/{name}" if rel_prefix else name
 
             if is_dir:
-                if is_ignored_dir_name(name):
+                if is_ignored_dir_name(name) or (extra_ignored_dirs and name.lower() in extra_ignored_dirs):
                     continue
                 if compiled_ignore and _fast_is_ignored(rel_posix, name, compiled_ignore):
                     continue
@@ -142,7 +156,10 @@ def fast_walk_source_files(
             except OSError:
                 continue
 
-            if max_bytes > 0 and st.st_size > max_bytes:
+            dot = name.rfind(".")
+            ext_low = name[dot:].lower() if dot > 0 else ""
+            size_limit = ROBLOX_XML_MAX_BYTES if ext_low in ROBLOX_XML_EXTENSIONS else max_bytes
+            if size_limit > 0 and st.st_size > size_limit:
                 continue
 
             results.append(

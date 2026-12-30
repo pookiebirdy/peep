@@ -737,8 +737,11 @@ def extract_universal_calls(
 def _count_swallow_blocks(stripped: str, family: str) -> int:
     count = 0
     if family == "lua_end":
-        # Empty `if not ok then end` or comment-only pcall error discard
+        # Empty `if not ok then end`, empty xpcall error callback, empty pcall body, or discarded `local _ = pcall(...)`
         count += len(re.findall(r"\bif\s+not\s+[A-Za-z_]\w*\s+then\s*(?:return\s*)?end\b", stripped))
+        count += len(re.findall(r"\bxpcall\s*\([^,\n]+,\s*function\s*\([^)]*\)\s*(?:return\s*)?end\s*\)", stripped))
+        count += len(re.findall(r"\bpcall\s*\(\s*function\s*\([^)]*\)\s*(?:return\s*)?end\s*\)", stripped))
+        count += len(re.findall(r"\blocal\s+_\s*=\s*pcall\s*\(", stripped))
     # Brace-based empty / continue-only / bare-return catch/except/rescue handlers
     count += len(
         re.findall(

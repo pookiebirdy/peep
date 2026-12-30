@@ -416,6 +416,18 @@ def connect_selected_ai_tools(
         elif tid in ("freebuff", "codebuff"):
             extra_rules.append("knowledge.md")
             connected_names.append("Freebuff" if tid == "freebuff" else "Codebuff")
+        elif tid in ("roblox", "roblox-studio"):
+            from zerolemma.game_engines import ROBLOX_IGNORE_PATTERNS, _merge_config_ignores
+
+            result.setdefault("roblox", []).append(_merge_config_ignores(base, ROBLOX_IGNORE_PATTERNS))
+            extra_rules.append("knowledge.md")
+            connected_names.append("Roblox Studio")
+        elif tid in ("unity", "unity-editor"):
+            from zerolemma.game_engines import UNITY_IGNORE_PATTERNS, _merge_config_ignores
+
+            result.setdefault("unity", []).append(_merge_config_ignores(base, UNITY_IGNORE_PATTERNS))
+            extra_rules.append("knowledge.md")
+            connected_names.append("Unity")
         elif tid == "windsurf":
             extra_rules.append(".windsurfrules")
             connected_names.append("Windsurf")

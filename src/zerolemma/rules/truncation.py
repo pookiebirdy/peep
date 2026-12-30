@@ -68,18 +68,21 @@ _TRUNCATION_PATTERNS: tuple[re.Pattern[str], ...] = (
         re.IGNORECASE,
     ),
     re.compile(
-        r"^(?://+|#+)\s*\(?\s*(?:unchanged|omitted|elided|truncated|same\s+as\s+before|snip(?:ped)?)\s*\)?\s*$",
+        r"^(?://+|#+|--+)\s*[\(\[]?\s*(?:unchanged|omitted|elided|truncated|same\s+as\s+before|snip(?:ped)?)\s*[\)\]]?\s*$",
         re.IGNORECASE,
     ),
 )
 
-_BARE_ELLIPSIS_LINE_RE = re.compile(r"^(?://+|#+)\s*(?:\.\.\.|…)\s*$")
+_BARE_ELLIPSIS_LINE_RE = re.compile(r"^(?://+|#+|--+)\s*(?:\.\.\.|…)\s*$")
 
 
 def _is_bare_ellipsis_comment(raw: str) -> bool:
     stripped = raw.strip()
     if _BARE_ELLIPSIS_LINE_RE.match(stripped):
         return True
+    if stripped.startswith("--[[") and stripped.endswith("]]"):
+        body = " ".join(stripped[4:-2].split())
+        return body in ("...", "…", "unchanged", "omitted")
     if stripped.startswith("/*") and stripped.endswith("*/"):
         inner = stripped[2:-2]
         cleaned_lines = [ln.strip().lstrip("*").strip() for ln in inner.splitlines()]
