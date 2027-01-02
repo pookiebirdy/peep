@@ -22,6 +22,8 @@ from zerolemma.ai_feedback import (
     save_setup_state,
 )
 from zerolemma.config import ConfigError, load_config, write_default_config
+from zerolemma.demo import run_demo
+from zerolemma.doctor import render_doctor_report, run_doctor
 from zerolemma.engine import check_batch
 from zerolemma.game_engines import connect_roblox_studio, connect_unity, detect_game_engines
 from zerolemma.git_utils import (
@@ -147,11 +149,13 @@ def render_launcher_header(
     if show_mascot:
         title.append_text(format_mascot_text("idle", console=console, compact_header=True))
         title.append("  ", style="bright_black")
+    title.append("peep", style="bold white")
+    title.append("  |  ", style="bright_black")
     title.append("ZEROLEMMA GATE", style="bold white")
     title.append(f"  v{__version__}", style="bright_black")
 
     subtitle = Text(
-        "Stops AI tools from silently deleting or truncating your code  |  100% local",
+        "1ms local guard that stops AI tools from quietly breaking your code  |  0 cloud, 0 LLM",
         style="bright_black",
     )
 
@@ -279,6 +283,23 @@ def run_first_time_setup(
             )
         )
 
+    for eng in detected_engines:
+        if eng.id == "roblox-studio":
+            if eng.binary_rbxl_only:
+                lines.append(
+                    Text(
+                        "  Roblox note: binary .rbxl cannot be diffed on disk — use Rojo/Argon or save as .rbxlx.",
+                        style="yellow",
+                    )
+                )
+            elif eng.workflow_mode == "rbxlx":
+                lines.append(
+                    Text(
+                        "  Roblox note: .rbxlx scripts are guarded on disk (Rojo/Argon recommended for live Studio reload).",
+                        style="bright_black",
+                    )
+                )
+
     enter_names = list(
         dict.fromkeys(
             [
@@ -380,6 +401,21 @@ def run_first_time_setup(
     return True
 
 
+def _format_project_engine_summary(project_dir: Path) -> str:
+    engines = detect_game_engines(project_dir)
+    if not engines:
+        return ""
+    parts: list[str] = []
+    for eng in engines:
+        if eng.id == "roblox-studio" and eng.binary_rbxl_only:
+            parts.append("Roblox Studio [binary .rbxl — use Rojo or .rbxlx]")
+        elif eng.details:
+            parts.append(f"{eng.name} ({eng.details[0]})")
+        else:
+            parts.append(eng.name)
+    return ", ".join(parts)
+
+
 def _render_main_menu(
     console: Console,
     project_dir: Path,
@@ -387,9 +423,13 @@ def _render_main_menu(
     open_ai_summary: str = "",
     connected_ai_summary: str = "",
 ) -> None:
+    engine_summary = _format_project_engine_summary(project_dir)
     lines: list[Text] = [
         Text.assemble(("Folder: ", "bright_black"), (str(project_dir), "bold white")),
     ]
+    if engine_summary:
+        style = "bold yellow" if "binary .rbxl" in engine_summary else "bold cyan"
+        lines.append(Text.assemble(("Engine: ", "bright_black"), (engine_summary, style)))
     if connected_ai_summary:
         lines.append(Text.assemble(("AI Connected: ", "bright_black"), (connected_ai_summary, "bold green")))
     if open_ai_summary:
@@ -397,10 +437,12 @@ def _render_main_menu(
     lines.extend(
         [
             Text(""),
-            Text.assemble(("  [1] ", "bold white"), ("Live Guard (Watch & Auto-Revert)", "white"), ("  - reverts sabotage + tells AI", "bright_black")),
+            Text.assemble(("  [1] ", "bold green"), ("Live Guard (Watch & Auto-Revert)", "bold white"), ("  - reverts sabotage + tells AI  [Enter]", "bright_black")),
             Text.assemble(("  [2] ", "bold white"), ("Live Monitor (Watch & Alert Only)", "white"), (" - warns without touching files", "bright_black")),
             Text.assemble(("  [3] ", "bold white"), ("Scan Project Now", "white"), ("                  - one-shot check vs Git HEAD", "bright_black")),
-            Text.assemble(("  [4] ", "bold white"), ("Setup & Connect AI Tools", "white"), ("          - AI setup wizard, radar & hooks", "bright_black")),
+            Text.assemble(("  [4] ", "bold white"), ("Setup & Connect AI Tools", "white"), ("          - AI wizard, Roblox, Unity, hooks", "bright_black")),
+            Text.assemble(("  [S] ", "bold white"), ("Project Health (Doctor)", "white"), ("           - check hooks, rules & engine status", "bright_black")),
+            Text.assemble(("  [D] ", "bold white"), ("Run 1-Second Demo", "white"), ("                 - see a live block in a temp sandbox", "bright_black")),
             Text.assemble(("  [F] ", "bold white"), ("Change Folder", "white"), ("                     - pick or paste another folder", "bright_black")),
             Text.assemble(("  [5] ", "bold white"), ("Exit", "white")),
         ]
@@ -504,10 +546,13 @@ def _run_setup_submenu(
 ) -> None:
     while True:
         lines: list[Text] = [
+            Text("  Quick Connect", style="bright_black"),
             Text.assemble(("  [W] ", "bold green"), ("AI Setup Wizard (Pick Your AI)", "bold white"), ("  Freebuff, Claude, Cursor, Roblox, Unity...", "bright_black")),
+            Text.assemble(("  [A] ", "bold green"), ("Auto-Connect AI Tools (1-click)", "bold white"), ("  wires open & detected AI tools", "bright_black")),
             Text.assemble(("  [G] ", "bold cyan"), ("Connect Roblox Studio (1-click)", "bold white"), ("  .luau + .rbxlx/.rbxmx + Rojo ignores", "bright_black")),
             Text.assemble(("  [U] ", "bold cyan"), ("Connect Unity (1-click)", "bold white"), ("          Assets/*.cs + shaders, skips Library/", "bright_black")),
-            Text.assemble(("  [A] ", "bold green"), ("Auto-Connect AI Tools (1-click)", "bold white"), ("  wires open & detected AI tools", "bright_black")),
+            Text(""),
+            Text("  Inspect & Config", style="bright_black"),
             Text.assemble(("  [R] ", "bold white"), ("AI Radar (Detect Open Programs)", "white"), ("  Freebuff, Roblox, Unity, Claude, Codex...", "bright_black")),
             Text.assemble(("  [1] ", "bold white"), ("Generate zerolemma.toml", "white"), ("         (peep init)", "bright_black")),
             Text.assemble(("  [2] ", "bold white"), ("Install Git pre-commit hook", "white"), ("     (peep install-hook)", "bright_black")),
@@ -620,7 +665,7 @@ def _run_setup_submenu(
         elif choice in ("6", "b", "back", "q", "exit", ""):
             return
         else:
-            render_error(f"Invalid option: {choice!r}. Enter A or 1-6.", console=console)
+            render_error(f"Invalid option: {choice!r}. Enter W, G, U, A, R, or 1-6.", console=console)
 
 
 def run_launcher(
@@ -677,11 +722,11 @@ def run_launcher(
             connected_ai_summary=connected_ai_summary,
         )
         try:
-            choice = ask("Choose [1-5, F]: ").strip().lower()
+            choice = ask("Choose [Enter=1, 1-5, S, D, F]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             return 0
 
-        if choice == "1":
+        if choice in ("", "1"):
             _run_watch_action(
                 project_dir,
                 auto_revert=True,
@@ -709,6 +754,21 @@ def run_launcher(
                 out.clear()
                 render_launcher_header(out, show_mascot=show_mascot)
             _run_setup_submenu(project_dir, console=out, prompt_fn=ask, radar_fn=scanner)
+        elif choice in ("s", "status", "doctor"):
+            render_doctor_report(run_doctor(project_dir), console=out, no_mascot=not show_mascot)
+            if live_tty_clear:
+                try:
+                    ask("Press Enter to return to menu...")
+                except (EOFError, KeyboardInterrupt):
+                    return 0
+        elif choice in ("d", "demo"):
+            is_roblox = any(e.id == "roblox-studio" for e in detect_game_engines(project_dir))
+            run_demo(roblox=is_roblox, console=out, no_mascot=not show_mascot)
+            if live_tty_clear:
+                try:
+                    ask("Press Enter to return to menu...")
+                except (EOFError, KeyboardInterrupt):
+                    return 0
         elif choice in ("f", "folder"):
             picked = _prompt_project_folder(out, ask, project_dir, browse_fn=picker)
             if picked is not None:
@@ -726,4 +786,4 @@ def run_launcher(
         elif choice in ("5", "q", "exit"):
             return 0
         else:
-            render_error(f"Invalid option: {choice!r}. Enter 1-5 or F.", console=out)
+            render_error(f"Invalid option: {choice!r}. Enter 1-5, S, D, or F.", console=out)

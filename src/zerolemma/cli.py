@@ -21,6 +21,8 @@ from zerolemma.ai_feedback import (
     copy_to_clipboard,
 )
 from zerolemma.config import CONFIG_FILENAME, ConfigError, load_config, write_default_config
+from zerolemma.demo import run_demo
+from zerolemma.doctor import render_doctor_report, run_doctor
 from zerolemma.engine import (
     aggregate_status,
     check_batch,
@@ -71,8 +73,8 @@ EXIT_BLOCKED = 1
 EXIT_ERROR = 2
 
 app = typer.Typer(
-    name="zl",
-    help="ZeroLemma Gate - deterministic AST sabotage blocker for AI coding.",
+    name="peep",
+    help="peep (ZeroLemma Gate) — 1ms local guard that stops AI coding tools from quietly breaking your code.",
     no_args_is_help=False,
     add_completion=False,
 )
@@ -542,7 +544,116 @@ def main(
     raise typer.Exit(code=rc)
 
 
-@app.command("init")
+@app.command("demo", rich_help_panel="Quick Start")
+def demo_command(
+    roblox: bool = typer.Option(
+        False,
+        "--roblox",
+        help="Run the sandbox demo using a Roblox Studio Luau script instead of Python.",
+    ),
+    no_mascot: bool = typer.Option(
+        False,
+        "--no-mascot",
+        help="Disable the terminal mascot glyphs.",
+    ),
+) -> None:
+    """Run a safe 1-second sandbox demo showing live sabotage detection and atomic auto-revert."""
+    rc = run_demo(roblox=roblox, no_mascot=no_mascot)
+    raise typer.Exit(code=rc)
+
+
+@app.command("doctor", rich_help_panel="Quick Start")
+def doctor_command(
+    path: Optional[Path] = typer.Argument(
+        None,
+        help="Project folder to inspect (defaults to detected project root).",
+    ),
+    json_output: bool = typer.Option(
+        False,
+        "--json",
+        help="Emit raw JSON health diagnostics.",
+    ),
+    no_mascot: bool = typer.Option(
+        False,
+        "--no-mascot",
+        help="Disable the terminal mascot glyph.",
+    ),
+) -> None:
+    """Check whether peep is properly set up for this repo, AI tools, Roblox Studio, or Unity."""
+    target_dir = (path or _resolve_project_root()).resolve()
+    if not target_dir.is_dir():
+        render_error(f"Target directory not found: {target_dir}")
+        raise typer.Exit(code=EXIT_ERROR)
+
+    report = run_doctor(target_dir)
+    if json_output:
+        print(json.dumps(report.to_dict(), indent=2))
+        raise typer.Exit(code=EXIT_CLEAN)
+    render_doctor_report(report, no_mascot=no_mascot)
+
+
+@app.command("status", rich_help_panel="Quick Start")
+def status_command(
+    path: Optional[Path] = typer.Argument(
+        None,
+        help="Project folder to inspect (alias for 'peep doctor').",
+    ),
+    json_output: bool = typer.Option(
+        False,
+        "--json",
+        help="Emit raw JSON health diagnostics.",
+    ),
+    no_mascot: bool = typer.Option(
+        False,
+        "--no-mascot",
+        help="Disable the terminal mascot glyph.",
+    ),
+) -> None:
+    """Show project readiness, detected game engines, and connected AI hooks (alias for 'peep doctor')."""
+    doctor_command(path=path, json_output=json_output, no_mascot=no_mascot)
+
+
+@app.command("guard", rich_help_panel="Quick Start")
+def guard_command(
+    path: Optional[Path] = typer.Argument(
+        None,
+        help="Directory to guard (defaults to detected project root).",
+    ),
+    debounce_ms: Optional[int] = typer.Option(
+        None,
+        "--debounce-ms",
+        min=0,
+        help="Batch debounce window in milliseconds for multi-file save bursts.",
+    ),
+    verbose: bool = typer.Option(
+        False,
+        "--verbose",
+        "-v",
+        help="Show all violations instead of the compact top-4 summary.",
+    ),
+    config: Optional[Path] = typer.Option(
+        None,
+        "--config",
+        help="Explicit path to zerolemma.toml.",
+    ),
+    no_mascot: bool = typer.Option(
+        False,
+        "--no-mascot",
+        help="Disable the animated watch mascot and verdict glyphs.",
+    ),
+) -> None:
+    """Start Live Guard immediately with atomic auto-revert enabled (shortcut for 'peep watch --auto-revert')."""
+    watch_command(
+        path=path,
+        auto_revert=True,
+        debounce_ms=debounce_ms,
+        verbose=verbose,
+        config=config,
+        no_mascot=no_mascot,
+    )
+
+
+@app.command("init", rich_help_panel="Setup & AI")
 def init_command(
     force: bool = typer.Option(
         False,
@@ -574,7 +685,7 @@ def init_command(
     render_notice("INIT", f"Created {dest}")
 
 
-@app.command("check")
+@app.command("check", rich_help_panel="Quick Start")
 def check_command(
     before_file: Optional[Path] = typer.Argument(
         None,
@@ -722,7 +833,7 @@ def check_command(
     raise typer.Exit(code=EXIT_BLOCKED if status == "BLOCKED" else EXIT_CLEAN)
 
 
-@app.command("watch")
+@app.command("watch", rich_help_panel="Quick Start")
 def watch_command(
     path: Optional[Path] = typer.Argument(
         None,
@@ -781,7 +892,7 @@ def watch_command(
         raise typer.Exit(code=EXIT_ERROR)
 
 
-@app.command("accept")
+@app.command("accept", rich_help_panel="Recovery & Inspection")
 def accept_command(
     file: Path = typer.Argument(
         ...,
@@ -809,7 +920,7 @@ def accept_command(
     render_notice("ACCEPTED", f"{file} -> {snapshot_path}")
 
 
-@app.command("undo")
+@app.command("undo", rich_help_panel="Recovery & Inspection")
 def undo_command(
     file: Path = typer.Argument(
         ...,
@@ -863,7 +974,7 @@ def undo_command(
         raise typer.Exit(code=EXIT_ERROR)
 
 
-@app.command("install-hook")
+@app.command("install-hook", rich_help_panel="Setup & AI")
 def install_hook_command(
     force: bool = typer.Option(
         False,
@@ -892,7 +1003,7 @@ def install_hook_command(
     render_notice("INSTALLED", f"Git pre-commit hook at {hook_path}")
 
 
-@app.command("hook")
+@app.command("hook", rich_help_panel="Agent Integrations")
 def hook_command(
     json_output: bool = typer.Option(
         False,
@@ -917,7 +1028,7 @@ def hook_command(
     raise typer.Exit(code=rc)
 
 
-@app.command("index")
+@app.command("index", rich_help_panel="Recovery & Inspection")
 def index_command(
     path: Optional[Path] = typer.Argument(
         None,
@@ -949,7 +1060,7 @@ def index_command(
     render_index_stats(stats, target_root)
 
 
-@app.command("graph")
+@app.command("graph", rich_help_panel="Recovery & Inspection")
 def graph_command(
     symbol: str = typer.Argument(
         ...,
@@ -1028,7 +1139,7 @@ def graph_command(
     render_graph_report(symbol, definitions, callers, callees, neighborhood)
 
 
-@app.command("radar")
+@app.command("radar", rich_help_panel="Setup & AI")
 def radar_command(
     path: Optional[Path] = typer.Argument(
         None,
@@ -1053,7 +1164,7 @@ def radar_command(
     render_radar_report(report)
 
 
-@app.command("languages")
+@app.command("languages", rich_help_panel="Recovery & Inspection")
 def languages_command(
     query: str = typer.Argument(
         "",
@@ -1093,7 +1204,7 @@ def languages_command(
     )
 
 
-@app.command("mascot")
+@app.command("mascot", rich_help_panel="Recovery & Inspection")
 def mascot_command(
     animation: Optional[str] = typer.Argument(
         None,
@@ -1187,7 +1298,7 @@ def mascot_command(
             raise typer.Exit(code=EXIT_CLEAN)
 
 
-@app.command("connect")
+@app.command("connect", rich_help_panel="Setup & AI")
 def connect_command(
     path: Optional[Path] = typer.Argument(
         None,
@@ -1221,7 +1332,7 @@ def connect_command(
             render_notice("CONNECTED", str(dest))
 
 
-@app.command("mcp")
+@app.command("mcp", rich_help_panel="Agent Integrations")
 def mcp_command(
     config: Optional[Path] = typer.Option(
         None,

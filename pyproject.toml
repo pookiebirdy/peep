@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zerolemma"
-version = "0.3.2"
+version = "0.4.0"
 description = "peep — deterministic local guard that stops AI coding tools from quietly breaking your code (by ZeroLemma)."
 readme = "README.md"
 requires-python = ">=3.11"

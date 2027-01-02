@@ -1,5 +1,5 @@
 <!-- proof.svg — GitHub README top proof banner: peep proudly holding up a paper test scorecard proving zero false positives and atomic safety. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" width="760" height="130" role="img" aria-label="peep holding up a paper test scorecard: 262 of 262 tests passing, 0 false positives">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" width="760" height="130" role="img" aria-label="peep holding up a paper test scorecard: 270 of 270 tests passing, 0 false positives">
   <defs>
     <radialGradient id="proofGlow" cx="50%" cy="50%" r="55%">
       <stop offset="0%" stop-color="#22c55e" stop-opacity="0.16" />
@@ -77,7 +77,7 @@
       <path d="M -20.5 -21 L -18.6 -19.1 L -15.3 -22.8" fill="none" stroke="#fafafa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
 
       <!-- Scorecard lines (padded cleanly inside sheet margins) -->
-      <text class="pt" x="-10" y="-18">262/262</text>
+      <text class="pt" x="-10" y="-18">270/270</text>
       <text class="pg" x="-23" y="-5">0 FALSE FLAGS</text>
       <line x1="-23" y1="3" x2="27" y2="3" stroke="#d4d4d8" stroke-width="1.2" />
 
@@ -100,6 +100,6 @@
 
   <!-- Right-hand proof summary -->
   <text class="h" x="248" y="48">Proven not to ruin your code</text>
-  <text class="p" x="248" y="72">262/262 tests pass · 0 false positives (50 real edits) · 30/30 evasions caught</text>
+  <text class="p" x="248" y="72">270/270 tests pass · 0 false positives (50 real edits) · 30/30 evasions caught</text>
   <text class="p2" x="248" y="96">Atomic reverts only — rejected edits always saved to .zerolemma/quarantine/</text>
 </svg>
