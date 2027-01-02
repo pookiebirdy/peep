@@ -91,6 +91,24 @@ class EmbeddedRobloxScript:
     source: str
 
 
+ROBLOX_PROJECT_MARKERS: tuple[str, ...] = (
+    "default.project.json",
+    "wally.toml",
+    "aftman.toml",
+    "rokit.toml",
+    "selene.toml",
+)
+
+ROBLOX_SCRIPT_SEARCH_DIRS: tuple[str, ...] = (
+    "src",
+    "game",
+    "scripts",
+    "ServerScriptService",
+    "ReplicatedStorage",
+    "StarterPlayer",
+)
+
+
 @dataclass(frozen=True, slots=True)
 class GameEngineInfo:
     """Detected Roblox Studio or Unity workspace metadata."""
@@ -100,6 +118,7 @@ class GameEngineInfo:
     detected: bool
     details: tuple[str, ...] = ()
     binary_rbxl_only: bool = False
+    workflow_mode: str = ""
 
 
 def is_roblox_xml_file(path: Path | str) -> bool:
@@ -116,7 +135,7 @@ def is_unity_project_root(root: Path) -> bool:
 
 def is_roblox_project_root(root: Path) -> bool:
     """Fast O(1) check whether `root` is a Roblox Studio / Rojo / Wally workspace."""
-    if (root / "default.project.json").is_file() or (root / "wally.toml").is_file():
+    if any((root / marker).is_file() for marker in ROBLOX_PROJECT_MARKERS):
         return True
     try:
         with os.scandir(root) as it:
@@ -134,13 +153,15 @@ def detect_game_engines(root: Path) -> list[GameEngineInfo]:
     base = Path(root).resolve()
     found: list[GameEngineInfo] = []
 
-    # 1. Roblox Studio / Rojo / .rbxlx / .rbxmx
+    # 1. Roblox Studio / Rojo / Argon / .rbxlx / .rbxmx
     rb_details: list[str] = []
     has_rojo = (base / "default.project.json").is_file()
     if has_rojo:
         rb_details.append("Rojo/Argon (default.project.json)")
     if (base / "wally.toml").is_file():
         rb_details.append("Wally packages")
+    if (base / "aftman.toml").is_file() or (base / "rokit.toml").is_file():
+        rb_details.append("Roblox toolchain")
 
     rbxlx_count = 0
     rbxl_count = 0
@@ -158,30 +179,51 @@ def detect_game_engines(root: Path) -> list[GameEngineInfo]:
     except OSError:
         pass
 
-    src_dir = base / "src"
-    if src_dir.is_dir() and luau_count == 0:
-        for _root, _dirs, files in os.walk(src_dir):
-            for fname in files:
-                if fname.lower().endswith(".luau"):
-                    luau_count += 1
-            if luau_count >= 1:
-                break
+    if luau_count == 0 or rbxlx_count == 0:
+        for sub_name in ROBLOX_SCRIPT_SEARCH_DIRS:
+            sub_dir = base / sub_name
+            if not sub_dir.is_dir():
+                continue
+            for _root, dirs, files in os.walk(sub_dir):
+                dirs[:] = [d for d in dirs if d.lower() not in ROBLOX_IGNORED_DIRS and not d.startswith(".")]
+                for fname in files:
+                    low = fname.lower()
+                    if low.endswith(".luau"):
+                        luau_count += 1
+                    elif low.endswith((".rbxlx", ".rbxmx")):
+                        rbxlx_count += 1
+                    elif low.endswith((".rbxl", ".rbxm")):
+                        rbxl_count += 1
+                if luau_count >= 1 and rbxlx_count >= 1:
+                    break
 
     if rbxlx_count:
         rb_details.append(f"{rbxlx_count} XML place/model (.rbxlx/.rbxmx)")
     if luau_count:
-        rb_details.append(".luau scripts")
-    if rbxl_count and not rbxlx_count and not has_rojo and luau_count == 0:
+        rb_details.append(f"{luau_count} .luau script(s)")
+    binary_only = bool(rbxl_count and not rbxlx_count and not has_rojo and luau_count == 0)
+    if binary_only:
         rb_details.append(f"{rbxl_count} binary .rbxl (save as .rbxlx or use Rojo for live script diffing)")
 
     if rb_details:
+        if has_rojo:
+            mode = "rojo"
+        elif rbxlx_count:
+            mode = "rbxlx"
+        elif luau_count:
+            mode = "luau_scripts"
+        elif binary_only:
+            mode = "binary_rbxl_only"
+        else:
+            mode = "roblox"
         found.append(
             GameEngineInfo(
                 id="roblox-studio",
                 name="Roblox Studio",
                 detected=True,
                 details=tuple(rb_details),
-                binary_rbxl_only=bool(rbxl_count and not rbxlx_count and not has_rojo and luau_count == 0),
+                binary_rbxl_only=binary_only,
+                workflow_mode=mode,
             )
         )
 
@@ -202,6 +244,7 @@ def detect_game_engines(root: Path) -> list[GameEngineInfo]:
                 name="Unity",
                 detected=True,
                 details=tuple(u_details),
+                workflow_mode="unity",
             )
         )
 
@@ -220,18 +263,19 @@ def extract_roblox_xml_scripts(
     xml_source: str,
 ) -> tuple[dict[str, EmbeddedRobloxScript], tuple[int, str] | None]:
     """Extract all Script, LocalScript, and ModuleScript sources from a .rbxlx or .rbxmx XML document."""
-    if not xml_source.strip():
+    cleaned_xml = xml_source.lstrip("\ufeff")
+    if not cleaned_xml.strip():
         return {}, None
 
     try:
-        root = ET.fromstring(xml_source)
+        root = ET.fromstring(cleaned_xml)
     except ET.ParseError as exc:
         msg = str(exc)
         line_match = _XML_ERR_LINE_RE.search(msg)
         line_no = int(line_match.group(1)) if line_match else 1
         return {}, (line_no, f"Malformed Roblox XML: {msg}")
 
-    tag_lines = _locate_source_tag_lines(xml_source)
+    tag_lines = _locate_source_tag_lines(cleaned_xml)
     tag_cursor = [0]
     scripts: dict[str, EmbeddedRobloxScript] = {}
     used_paths: dict[str, int] = {}
@@ -500,11 +544,19 @@ def connect_roblox_studio(root: Path) -> tuple[list[Path], str]:
     engines = [e for e in detect_game_engines(base) if e.id == "roblox-studio"]
     if engines and engines[0].binary_rbxl_only:
         tip = (
-            "Binary .rbxl detected. In Roblox Studio click File -> Save to File As -> .rbxlx "
-            "(or sync with Rojo/Argon) so peep can read and guard every script live."
+            "Binary .rbxl detected. Roblox Studio binary places cannot be diffed on disk — "
+            "click File -> Save to File As -> .rbxlx OR sync scripts with Rojo/Argon (recommended for live auto-revert)."
+        )
+    elif engines and engines[0].workflow_mode == "rojo":
+        tip = (
+            "Rojo/Argon detected: guarding .luau scripts live (auto-reverts sync straight back into Studio) "
+            "and embedded Script/LocalScript/ModuleScript code inside .rbxlx/.rbxmx."
         )
     else:
-        tip = "Guarding Roblox .luau scripts AND embedded Script/LocalScript/ModuleScript code inside .rbxlx/.rbxmx."
+        tip = (
+            "Guarding Roblox .luau scripts AND embedded Script/LocalScript/ModuleScript code inside .rbxlx/.rbxmx "
+            "(tip: Rojo/Argon hot-reloads reverts into Studio; standalone .rbxlx files need a Studio reopen after revert)."
+        )
     return all_paths, tip
 
 

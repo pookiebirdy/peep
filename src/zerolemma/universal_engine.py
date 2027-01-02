@@ -80,12 +80,13 @@ _SKIP_RE = re.compile(
 _CALL_EXPR_RE = re.compile(r"([A-Za-z_][\w.:]*)\s*\(")
 
 # Family declaration patterns
-_LUA_FN_RE = re.compile(
-    r"^\s*(?:export\s+)?(?:local\s+)?function\s+([A-Za-z_][\w.:]*)\s*(?:<[^>]*>)?\s*\(([^)]*)\)"
+_LUA_FN_HEAD_RE = re.compile(
+    r"^\s*(?:export\s+)?(?:local\s+)?function\s+([A-Za-z_][\w.:]*)\s*(?:<[^>]*>)?\s*\("
 )
-_LUA_ASSIGN_FN_RE = re.compile(
-    r"^\s*(?:local\s+)?([A-Za-z_][\w.]*)\s*=\s*function\s*(?:<[^>]*>)?\s*\(([^)]*)\)"
+_LUA_ASSIGN_FN_HEAD_RE = re.compile(
+    r"^\s*(?:local\s+)?([A-Za-z_][\w.]*)\s*=\s*function\s*(?:<[^>]*>)?\s*\("
 )
+_LUA_LONG_BRACKET_RE = re.compile(r"\[(=*)\[")
 _C_CLASS_RE = re.compile(
     r"^\s*(?:(?:public|private|protected|internal|export|abstract|final|sealed|static|partial|pub)\s+)*"
     r"(?:class|struct|interface|trait|contract|enum|record|protocol|object|module|namespace)\s+([A-Za-z_]\w*)"
@@ -174,13 +175,16 @@ def scan_comments_and_strip(
             i += 1
             continue
 
-        # 1. Check block comments first (e.g. `--[[` before `--`)
+        # 1. Check block comments first (including Lua/Luau leveled comments --[=[ ... ]=])
         matched_block = False
-        for opener, closer in block_pairs:
-            if source.startswith(opener, i):
+        if catalog_lang.family == "lua_end" and source.startswith("--[", i):
+            lb_match = _LUA_LONG_BRACKET_RE.match(source, i + 2)
+            if lb_match:
                 start_line = line
                 start_idx = i
-                end_idx = source.find(closer, i + len(opener))
+                eq = lb_match.group(1)
+                closer = f"]{eq}]"
+                end_idx = source.find(closer, lb_match.end())
                 if end_idx == -1:
                     raw = source[start_idx:]
                     i = n
@@ -196,7 +200,28 @@ def scan_comments_and_strip(
                     else:
                         out.append(" ")
                 matched_block = True
-                break
+        if not matched_block:
+            for opener, closer in block_pairs:
+                if source.startswith(opener, i):
+                    start_line = line
+                    start_idx = i
+                    end_idx = source.find(closer, i + len(opener))
+                    if end_idx == -1:
+                        raw = source[start_idx:]
+                        i = n
+                    else:
+                        end_idx += len(closer)
+                        raw = source[start_idx:end_idx]
+                        i = end_idx
+                    comments.append((start_line, raw))
+                    for c in raw:
+                        if c == "\n":
+                            out.append("\n")
+                            line += 1
+                        else:
+                            out.append(" ")
+                    matched_block = True
+                    break
         if matched_block:
             continue
 
@@ -221,6 +246,31 @@ def scan_comments_and_strip(
                 break
         if matched_line:
             continue
+
+        # 2b. Mask Lua/Luau long bracket strings `[[ ... ]]` and `[=[ ... ]=]` so embedded keywords/delimiters never pollute AST checks
+        if catalog_lang.family == "lua_end" and ch == "[":
+            lb_match = _LUA_LONG_BRACKET_RE.match(source, i)
+            if lb_match:
+                eq = lb_match.group(1)
+                closer = f"]{eq}]"
+                end_idx = source.find(closer, lb_match.end())
+                if end_idx == -1:
+                    raw = source[i:]
+                    i = n
+                else:
+                    end_idx += len(closer)
+                    raw = source[i:end_idx]
+                    i = end_idx
+                out.append('"')
+                for c in raw[1:-1] if len(raw) >= 2 else "":
+                    if c == "\n":
+                        out.append("\n")
+                        line += 1
+                    else:
+                        out.append(" ")
+                if len(raw) >= 2:
+                    out.append('"')
+                continue
 
         # 3. Check string literals so brackets/keywords/comments inside strings are masked
         if ch == '"' or (ch == "'" and allow_single_quote_str) or (ch == "`" and allow_backtick_str):
@@ -280,15 +330,27 @@ def _delimiter_imbalance(stripped: str) -> tuple[int, str] | None:
     return None
 
 
+def _strip_luau_inline_ternary(raw_line: str) -> str:
+    """Strip Luau ternary expressions (`= if cond then a else b` / `return if ...`) without stripping `if ... then ... else ... end` statements."""
+    # `elseif ... then` continues an existing `if` block and does NOT add a new `end`.
+    line = re.sub(r"\belseif\b[^\n]*\bthen\b", " ", raw_line)
+    # Only strip inline `if ... then ... else ...` when there is NO `end` on the same line
+    # AND it appears in an expression position (`=`, `return`, `(`, `,`).
+    if not re.search(r"\bend\b", line):
+        line = re.sub(
+            r"(?<=[=(,\s])(?:return\s+)?\bif\b[^\n]*\bthen\b[^\n]*\belse\b[^\n]*",
+            " ",
+            line,
+        )
+    return line
+
+
 def _lua_block_imbalance(stripped: str) -> tuple[int, str] | None:
     """Count Lua/Luau block openers vs `end` closers while ignoring `elseif ... then` and inline ternaries."""
     depth = 0
     last_open_line = 1
     for lineno, raw_line in enumerate(stripped.splitlines(), start=1):
-        # `elseif ... then` continues an existing `if` block and does NOT add a new `end`.
-        line = re.sub(r"\belseif\b[^\n]*\bthen\b", " ", raw_line)
-        # Ignore single-line Luau ternary expressions like `local x = if cond then a else b`
-        line = re.sub(r"\bif\b[^\n]*\bthen\b[^\n]*\belse\b[^\n]*(?!\bend\b)", " ", line)
+        line = _strip_luau_inline_ternary(raw_line)
         tokens = re.findall(r"\b(?:function|then|do|repeat|until|end)\b", line)
         idx = 0
         while idx < len(tokens):
@@ -429,8 +491,7 @@ def _find_paren_end(lines: list[str], start_idx: int) -> int:
 def _find_lua_end(lines: list[str], start_idx: int) -> int:
     depth = 0
     for idx in range(start_idx, len(lines)):
-        line = re.sub(r"\belseif\b[^\n]*\bthen\b", " ", lines[idx])
-        line = re.sub(r"\bif\b[^\n]*\bthen\b[^\n]*\belse\b[^\n]*(?!\bend\b)", " ", line)
+        line = _strip_luau_inline_ternary(lines[idx])
         for tok in re.findall(r"\b(?:function|then|do|end)\b", line):
             if tok in ("function", "then", "do"):
                 depth += 1
@@ -439,6 +500,31 @@ def _find_lua_end(lines: list[str], start_idx: int) -> int:
                 if depth <= 0:
                     return idx
     return len(lines) - 1
+
+
+def _extract_balanced_parens(lines: list[str], start_idx: int, open_col: int) -> str:
+    """Extract parameter text inside balanced `(...)`, supporting nested Luau function types and multi-line headers."""
+    depth = 0
+    buf: list[str] = []
+    max_line = min(len(lines), start_idx + 12)
+    for row in range(start_idx, max_line):
+        text = lines[row]
+        col = open_col if row == start_idx else 0
+        for ch in text[col:]:
+            if ch == "(":
+                if depth > 0:
+                    buf.append(ch)
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    return "".join(buf)
+                buf.append(ch)
+            elif depth > 0:
+                buf.append(ch)
+        if depth > 0:
+            buf.append(" ")
+    return "".join(buf)
 
 
 def _find_ruby_end(lines: list[str], start_idx: int) -> int:
@@ -525,11 +611,11 @@ def extract_universal_symbols(
 
     if fam == "lua_end":
         for idx, line in enumerate(str_lines):
-            m = _LUA_FN_RE.match(line) or _LUA_ASSIGN_FN_RE.match(line)
+            m = _LUA_FN_HEAD_RE.match(line) or _LUA_ASSIGN_FN_HEAD_RE.match(line)
             if not m:
                 continue
             qname = m.group(1)
-            raw_params = m.group(2) or ""
+            raw_params = _extract_balanced_parens(str_lines, idx, m.end() - 1)
             end_idx = _find_lua_end(str_lines, idx)
             kind: SymbolKind = "method" if (":" in qname or "." in qname) else "function"
             _emit(qname, qname.replace(":", "."), kind, idx, end_idx, raw_params)
