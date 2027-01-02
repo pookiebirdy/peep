@@ -13,7 +13,7 @@ from zerolemma.cli import EXIT_CLEAN, app
 from zerolemma.doctor import run_doctor
 from zerolemma.engine import check_source
 from zerolemma.game_engines import detect_game_engines, extract_roblox_xml_scripts
-from zerolemma.launcher import run_launcher
+from zerolemma.launcher import is_obvious_project_root, run_launcher
 
 RUNNER = CliRunner()
 
@@ -198,3 +198,39 @@ def test_launcher_doctor_and_demo_shortcuts(tmp_path: Path) -> None:
     assert "Project Health" in out
     assert "peep DEMO" in out
     assert "restored byte-for-byte" in out
+
+
+def test_launcher_auto_detects_project_root_and_lets_user_switch_folder_in_menu(tmp_path: Path) -> None:
+    empty_dir = tmp_path / "empty_dir"
+    empty_dir.mkdir()
+    assert is_obvious_project_root(empty_dir) is False
+    assert is_obvious_project_root(Path.home()) is False
+
+    proj_a = tmp_path / "roblox_game"
+    proj_a.mkdir()
+    (proj_a / "default.project.json").write_text('{"name": "Game"}\n', encoding="utf-8")
+    assert is_obvious_project_root(proj_a) is True
+
+    proj_b = tmp_path / "other_app"
+    proj_b.mkdir()
+    (proj_b / "pyproject.toml").write_text('[project]\nname = "other"\n', encoding="utf-8")
+    assert is_obvious_project_root(proj_b) is True
+
+    # Launch directly into proj_a without upfront folder prompt, then switch via [F] -> browse -> proj_b -> [5] Exit
+    answers = iter(["f", "b", "5"])
+    buf = io.StringIO()
+    con = Console(file=buf, force_terminal=True, no_color=True, highlight=False, width=140)
+    rc = run_launcher(
+        console=con,
+        prompt_fn=lambda _: next(answers),
+        browse_fn=lambda _: proj_b,
+        no_mascot=True,
+        initial_dir=proj_a,
+        first_run_setup=False,
+        prompt_folder=False,
+    )
+    assert rc == 0
+    out = buf.getvalue()
+    assert "Choose / Change Folder" in out
+    assert proj_a.name in out
+    assert proj_b.name in out

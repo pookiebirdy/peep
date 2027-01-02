@@ -21,11 +21,17 @@ from zerolemma.ai_feedback import (
     load_setup_state,
     save_setup_state,
 )
-from zerolemma.config import ConfigError, load_config, write_default_config
+from zerolemma.config import CONFIG_FILENAME, ConfigError, load_config, write_default_config
 from zerolemma.demo import run_demo
 from zerolemma.doctor import render_doctor_report, run_doctor
 from zerolemma.engine import check_batch
-from zerolemma.game_engines import connect_roblox_studio, connect_unity, detect_game_engines
+from zerolemma.game_engines import (
+    connect_roblox_studio,
+    connect_unity,
+    detect_game_engines,
+    is_roblox_project_root,
+    is_unity_project_root,
+)
 from zerolemma.git_utils import (
     GitError,
     get_git_root,
@@ -85,6 +91,41 @@ MCP_CONFIG_SNIPPET = json.dumps(
     },
     indent=2,
 )
+
+
+_PROJECT_ROOT_MARKERS: tuple[str, ...] = (
+    ".git",
+    CONFIG_FILENAME,
+    ".zerolemma",
+    "pyproject.toml",
+    "package.json",
+    "Cargo.toml",
+    "go.mod",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "CMakeLists.txt",
+    "Makefile",
+    "Gemfile",
+    "composer.json",
+)
+
+
+def is_obvious_project_root(directory: Path) -> bool:
+    """Return True when `directory` is already a recognizable project folder (never Home or drive root)."""
+    target = Path(directory).resolve()
+    if not target.is_dir():
+        return False
+    try:
+        if target == Path.home().resolve() or target == target.parent:
+            return False
+    except OSError:
+        pass
+    if any((target / marker).exists() for marker in _PROJECT_ROOT_MARKERS):
+        return True
+    if is_roblox_project_root(target) or is_unity_project_root(target):
+        return True
+    return False
 
 
 def is_interactive_tty() -> bool:
@@ -443,7 +484,7 @@ def _render_main_menu(
             Text.assemble(("  [4] ", "bold white"), ("Setup & Connect AI Tools", "white"), ("          - AI wizard, Roblox, Unity, hooks", "bright_black")),
             Text.assemble(("  [S] ", "bold white"), ("Project Health (Doctor)", "white"), ("           - check hooks, rules & engine status", "bright_black")),
             Text.assemble(("  [D] ", "bold white"), ("Run 1-Second Demo", "white"), ("                 - see a live block in a temp sandbox", "bright_black")),
-            Text.assemble(("  [F] ", "bold white"), ("Change Folder", "white"), ("                     - pick or paste another folder", "bright_black")),
+            Text.assemble(("  [F] ", "bold white"), ("Choose / Change Folder", "white"), ("            - browse OS picker or paste another path", "bright_black")),
             Text.assemble(("  [5] ", "bold white"), ("Exit", "white")),
         ]
     )
@@ -677,6 +718,7 @@ def run_launcher(
     no_mascot: bool = False,
     initial_dir: Optional[Path] = None,
     first_run_setup: Optional[bool] = None,
+    prompt_folder: Optional[bool] = None,
 ) -> int:
     """Run the uncluttered interactive ZeroLemma Gate menu and return exit code."""
     live_tty_clear = console is None and prompt_fn is None and is_interactive_tty()
@@ -690,9 +732,20 @@ def run_launcher(
     if live_tty_clear:
         out.clear()
     render_launcher_header(out, show_mascot=show_mascot)
-    project_dir = _prompt_project_folder(out, ask, start_dir, browse_fn=picker)
-    if project_dir is None:
-        return 0
+
+    # In live terminal sessions, jump straight into the current folder when already inside a real project;
+    # users can switch folders anytime via [F] in the main menu. Still prompt if launched in Home/non-project dir.
+    need_folder_prompt = (
+        prompt_folder
+        if prompt_folder is not None
+        else (not is_obvious_project_root(start_dir) if live_tty_clear else True)
+    )
+    if need_folder_prompt:
+        project_dir = _prompt_project_folder(out, ask, start_dir, browse_fn=picker)
+        if project_dir is None:
+            return 0
+    else:
+        project_dir = start_dir
 
     radar_report = scanner(project_dir) if (live_tty_clear or radar_fn is not None) else RadarReport()
     open_ai_summary = format_open_tools_summary(radar_report) if (live_tty_clear or radar_fn is not None) else ""
