@@ -71,8 +71,9 @@ def build_ai_paste_message(
         for caller in result.blast_radius.broken_callers[:6]:
             c_file = caller.get("file", "")
             c_line = caller.get("line", 0)
-            c_sym = caller.get("caller", "")
-            lines.append(f"- {c_file}:{c_line} ({c_sym})")
+            c_sym = caller.get("symbol") or caller.get("caller") or ""
+            suffix = f" ({c_sym})" if c_sym else ""
+            lines.append(f"- {c_file}:{c_line}{suffix}")
 
     if quarantine_path is not None:
         lines.append("")
