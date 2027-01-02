@@ -10,8 +10,9 @@ All notable changes to **peep** (`zerolemma`) are documented here.
 - **`peep demo` (`--roblox`)** — 1-second zero-risk sandbox demo showing real sabotage detection, atomic auto-revert, and AI fix message generation without touching your repo.
 - **`peep doctor` / `peep status` (`--json`)** — single-screen workspace health check showing watched files, connected AI hooks, config, and honest Roblox Studio / Unity readiness warnings.
 - **`peep guard`** — 1-word shortcut to start Live Guard immediately with atomic auto-revert enabled.
+- **`peep update` & `[U]` in menu** — checks PyPI, asks a simple `[Y/n]` prompt, and auto-updates in place (`pip`, `pipx`, or `uv tool`).
 - **Grouped CLI help panels** (`Quick Start`, `Setup & AI`, `Recovery & Inspection`, `Agent Integrations`) and unified `peep | ZEROLEMMA GATE` branding.
-- **Interactive launcher improvements** — pressing `Enter` on the main menu now launches `[1] Live Guard` directly, with `[S] Project Health`, `[D] Run 1-Second Demo`, and detected game engine status in the header.
+- **Interactive launcher improvements** — auto-uses your current project folder on launch (with `[F] Choose / Change Folder` in the menu), pressing `Enter` launches `[1] Live Guard` directly, plus `[S] Project Health`, `[D] Run 1-Second Demo`, and `[U] Update peep`.
 - **Dedicated documentation** — `docs/ROBLOX_STUDIO.md`, `docs/UNITY.md`, `docs/AI_TOOLS.md`, `CHANGELOG.md`, and `CONTRIBUTING.md`.
 
 ### Fixed
