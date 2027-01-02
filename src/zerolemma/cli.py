@@ -66,6 +66,7 @@ from zerolemma.reporter import (
 )
 from zerolemma.rules.base import CheckResult, FileChange
 from zerolemma.snapshots import SnapshotManager
+from zerolemma.updater import run_interactive_update
 from zerolemma.watcher import SabotageWatcher
 
 EXIT_CLEAN = 0
@@ -81,11 +82,17 @@ app = typer.Typer(
 
 
 def _resolve_project_root(hint: Optional[Path] = None) -> Path:
-    """Resolve the nearest ancestor containing zerolemma.toml, .git, or .zerolemma."""
+    """Resolve the nearest ancestor containing zerolemma.toml, .git, or .zerolemma (never escaping into Home)."""
     start = (hint or Path.cwd()).resolve()
     if start.is_file():
         start = start.parent
+    try:
+        home_dir = Path.home().resolve()
+    except OSError:
+        home_dir = None
     for directory in (start, *start.parents):
+        if home_dir is not None and directory == home_dir and start != home_dir:
+            break
         if (
             (directory / CONFIG_FILENAME).is_file()
             or (directory / ".git").exists()
@@ -651,6 +658,28 @@ def guard_command(
         config=config,
         no_mascot=no_mascot,
     )
+
+
+@app.command("update", rich_help_panel="Quick Start")
+def update_command(
+    yes: bool = typer.Option(
+        False,
+        "--yes",
+        "-y",
+        help="Skip the [Y/n] confirmation prompt and update immediately.",
+    ),
+    force: bool = typer.Option(
+        False,
+        "--force",
+        "-f",
+        help="Reinstall even if already on the latest PyPI version.",
+    ),
+) -> None:
+    """Check PyPI for a newer version of peep and auto-update after [Y/n] confirmation."""
+    result = run_interactive_update(auto_yes=yes, force=force)
+    if result.status == "failed":
+        raise typer.Exit(code=EXIT_ERROR)
+    raise typer.Exit(code=EXIT_CLEAN)
 
 
 @app.command("init", rich_help_panel="Setup & AI")

@@ -14,6 +14,7 @@ from zerolemma.doctor import run_doctor
 from zerolemma.engine import check_source
 from zerolemma.game_engines import detect_game_engines, extract_roblox_xml_scripts
 from zerolemma.launcher import is_obvious_project_root, run_launcher
+from zerolemma.updater import detect_upgrade_command, is_newer_version, run_interactive_update
 
 RUNNER = CliRunner()
 
@@ -234,3 +235,84 @@ def test_launcher_auto_detects_project_root_and_lets_user_switch_folder_in_menu(
     assert "Choose / Change Folder" in out
     assert proj_a.name in out
     assert proj_b.name in out
+
+
+def test_updater_confirm_yes_no_up_to_date_and_launcher_u(tmp_path: Path) -> None:
+    assert is_newer_version("0.5.0", "0.4.0") is True
+    assert is_newer_version("0.4.0", "0.4.0") is False
+    assert is_newer_version("0.3.9", "0.4.0") is False
+    assert detect_upgrade_command("/home/u/.local/pipx/venvs/zerolemma/bin/python") == [
+        "pipx",
+        "upgrade",
+        "zerolemma",
+    ]
+
+    # 1. Newer version available + user answers 'n' -> does NOT run upgrade command
+    ran_cmds: list[list[str]] = []
+    buf = io.StringIO()
+    con = Console(file=buf, force_terminal=True, no_color=True, highlight=False, width=120)
+    res_no = run_interactive_update(
+        console=con,
+        prompt_fn=lambda _m: "n",
+        fetch_latest_fn=lambda: "0.9.0",
+        run_cmd_fn=lambda cmd: (ran_cmds.append(cmd) or (0, "ok")),
+        current_version="0.4.0",
+    )
+    assert res_no.status == "cancelled"
+    assert ran_cmds == []
+
+    # 2. Newer version available + user presses Enter / 'y' -> auto-updates immediately
+    res_yes = run_interactive_update(
+        console=con,
+        prompt_fn=lambda _m: "y",
+        fetch_latest_fn=lambda: "0.9.0",
+        run_cmd_fn=lambda cmd: (ran_cmds.append(cmd) or (0, "Successfully installed zerolemma-0.9.0")),
+        current_version="0.4.0",
+    )
+    assert res_yes.status == "updated"
+    assert len(ran_cmds) == 1
+    assert "zerolemma" in ran_cmds[0]
+    assert "UPDATED" in buf.getvalue()
+
+    # 3. Already up to date -> skips upgrade
+    res_same = run_interactive_update(
+        console=con,
+        prompt_fn=lambda _m: "y",
+        fetch_latest_fn=lambda: "0.4.0",
+        run_cmd_fn=lambda cmd: (ran_cmds.append(cmd) or (0, "ok")),
+        current_version="0.4.0",
+    )
+    assert res_same.status == "up_to_date"
+    assert len(ran_cmds) == 1
+
+    # 4. Pressing [U] in launcher prompts Y/n and runs auto-update cleanly
+    proj = tmp_path / "app"
+    proj.mkdir()
+    (proj / "pyproject.toml").write_text('[project]\nname = "demo"\n', encoding="utf-8")
+    launcher_cmds: list[list[str]] = []
+    answers = iter(["u", "y", "5"])
+    lbuf = io.StringIO()
+    lcon = Console(file=lbuf, force_terminal=True, no_color=True, highlight=False, width=140)
+    rc = run_launcher(
+        console=lcon,
+        prompt_fn=lambda _: next(answers),
+        no_mascot=True,
+        initial_dir=proj,
+        first_run_setup=False,
+        prompt_folder=False,
+        update_fetch_fn=lambda: "9.9.9",
+        update_run_fn=lambda cmd: (launcher_cmds.append(cmd) or (0, "ok")),
+    )
+    assert rc == 0
+    assert len(launcher_cmds) == 1
+    assert "Update peep" in lbuf.getvalue()
+    assert "UPDATED" in lbuf.getvalue()
+
+
+def test_resolve_project_root_never_escapes_into_home_directory(tmp_path: Path) -> None:
+    from zerolemma.cli import _resolve_project_root
+
+    sub = tmp_path / "fresh_subdir"
+    sub.mkdir()
+    resolved = _resolve_project_root(sub)
+    assert resolved != Path.home().resolve()

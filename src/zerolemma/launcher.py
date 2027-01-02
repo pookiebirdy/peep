@@ -51,6 +51,7 @@ from zerolemma.reporter import (
     render_radar_report,
 )
 from zerolemma.rules.base import CheckResult, FileChange
+from zerolemma.updater import FetchLatestFunc, RunCmdFunc, run_interactive_update
 
 PromptFunc = Callable[[str], str]
 BrowseFunc = Callable[[Path], Optional[Path]]
@@ -485,6 +486,7 @@ def _render_main_menu(
             Text.assemble(("  [S] ", "bold white"), ("Project Health (Doctor)", "white"), ("           - check hooks, rules & engine status", "bright_black")),
             Text.assemble(("  [D] ", "bold white"), ("Run 1-Second Demo", "white"), ("                 - see a live block in a temp sandbox", "bright_black")),
             Text.assemble(("  [F] ", "bold white"), ("Choose / Change Folder", "white"), ("            - browse OS picker or paste another path", "bright_black")),
+            Text.assemble(("  [U] ", "bold white"), ("Update peep", "white"), ("                       - check & auto-update [Y/n]", "bright_black")),
             Text.assemble(("  [5] ", "bold white"), ("Exit", "white")),
         ]
     )
@@ -719,6 +721,8 @@ def run_launcher(
     initial_dir: Optional[Path] = None,
     first_run_setup: Optional[bool] = None,
     prompt_folder: Optional[bool] = None,
+    update_fetch_fn: Optional[FetchLatestFunc] = None,
+    update_run_fn: Optional[RunCmdFunc] = None,
 ) -> int:
     """Run the uncluttered interactive ZeroLemma Gate menu and return exit code."""
     live_tty_clear = console is None and prompt_fn is None and is_interactive_tty()
@@ -775,7 +779,7 @@ def run_launcher(
             connected_ai_summary=connected_ai_summary,
         )
         try:
-            choice = ask("Choose [Enter=1, 1-5, S, D, F]: ").strip().lower()
+            choice = ask("Choose [Enter=1, 1-5, S, D, F, U]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             return 0
 
@@ -836,7 +840,19 @@ def run_launcher(
                         prompt_fn=ask,
                         radar_report=radar_report,
                     )
+        elif choice in ("u", "update"):
+            run_interactive_update(
+                console=out,
+                prompt_fn=ask,
+                fetch_latest_fn=update_fetch_fn,
+                run_cmd_fn=update_run_fn,
+            )
+            if live_tty_clear:
+                try:
+                    ask("Press Enter to return to menu...")
+                except (EOFError, KeyboardInterrupt):
+                    return 0
         elif choice in ("5", "q", "exit"):
             return 0
         else:
-            render_error(f"Invalid option: {choice!r}. Enter 1-5, S, D, or F.", console=out)
+            render_error(f"Invalid option: {choice!r}. Enter 1-5, S, D, F, or U.", console=out)
