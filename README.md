@@ -8,7 +8,7 @@
   <a href="https://github.com/pookiebirdy/peep/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/pookiebirdy/peep/ci.yml?branch=main&style=flat-square&label=CI&color=22c55e" alt="CI status" /></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-18181b?style=flat-square&labelColor=09090b" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/languages-250-18181b?style=flat-square&labelColor=09090b" alt="250 languages" />
-  <img src="https://img.shields.io/badge/tests-270%2F270%20passed-22c55e?style=flat-square&labelColor=09090b" alt="270/270 tests passed" />
+  <img src="https://img.shields.io/badge/tests-271%2F271%20passed-22c55e?style=flat-square&labelColor=09090b" alt="271/271 tests passed" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-18181b?style=flat-square&labelColor=09090b" alt="MIT License" /></a>
 </p>
 
@@ -143,14 +143,14 @@ Full setup guides: **[Roblox Studio Guide](docs/ROBLOX_STUDIO.md)** · **[Unity 
 ## Proven Not to Ruin Your Code
 
 <p align="center">
-  <img src="docs/assets/proof.svg" alt="peep holding up test results: 270/270 passing, 0 false positives" width="760" />
+  <img src="docs/assets/proof.svg" alt="peep holding up test results: 271/271 passing, 0 false positives" width="760" />
 </p>
 
 Structural AST fingerprinting tells the difference between renaming or moving a function across files versus quietly deleting it.
 
 | Verification Suite | Result |
 |---|---|
-| Full test suite (`pytest`) | **270 / 270 passed** (including 1,000-LOC torture + Roblox/Unity adversarial gauntlet) |
+| Full test suite (`pytest`) | **271 / 271 passed** (including 1,000-LOC torture + Roblox/Unity adversarial gauntlet) |
 | Real coding edits (renames, moves, bug fixes) | **50 / 50 CLEAN — 0 false positives** |
 | Adversarial red-team evasions | **30 / 30 BLOCKED** |
 | Revert safety | Atomic temp-file swap; every rejected edit is preserved in `.zerolemma/quarantine/` |
